@@ -1,0 +1,18 @@
+# Hemligheter och lokal konfiguration
+local.properties
+*.jks
+*.keystore
+
+# Android / Gradle
+.gradle/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+
+# IDE och system
+.idea/
+*.iml
+.DS_Store
