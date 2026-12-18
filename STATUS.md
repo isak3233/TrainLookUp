@@ -41,3 +41,9 @@ Tider i UTC, ISO 8601 med `Z`. `level`: `likely`, `uncertain`, `unlikely`, `canc
 - `TrainMessage` finns inte längre ("ObjectType 'TrainMessage' does not exists"). Ersätts av `TrainStationMessage` (schemaversion 1.0, filter `LocationCode` IN `Nkc,Nr`) och `OperativeEvent` (namespace `ols.open`, schemaversion 1.0; `EventState` 1 = aktiv).
 - API:et ger ca 3,5 dygn bakåt (äldsta posten 2026-12-15 04:47 vid fråga 10 dygn bakåt). Det kan fylla på historiken vid första start.
 - Riktiga svar sparas som testdata i `server/tests/fixtures/` (utan nyckel).
+
+## Läge (16:55, kvot WAIT)
+
+- Server committad: 27 enhets- + 6 integrationstester gröna, clippy ren, kört mot riktiga API:et (231 annonser → 45 avgångar).
+- Codex kör i bakgrunden: appen till `Nkc`, tester mot riktiga testdata, historikpåfyllning (4 dygn) vid första start. Instruktion: se commit-historik/STATUS; svar i scratchpad `codex1.svar`.
+- Kvar efter det: granskning (Antigravity), docs (Antigravity), starta servern med `run.sh`, Caddy-block, slutrapport.
