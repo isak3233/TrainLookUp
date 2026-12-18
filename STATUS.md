@@ -42,8 +42,9 @@ Tider i UTC, ISO 8601 med `Z`. `level`: `likely`, `uncertain`, `unlikely`, `canc
 - API:et ger ca 3,5 dygn bakåt (äldsta posten 2026-12-15 04:47 vid fråga 10 dygn bakåt). Det kan fylla på historiken vid första start.
 - Riktiga svar sparas som testdata i `server/tests/fixtures/` (utan nyckel).
 
-## Läge (16:55, kvot WAIT)
+## Läge
 
-- Server committad: 27 enhets- + 6 integrationstester gröna, clippy ren, kört mot riktiga API:et (231 annonser → 45 avgångar).
-- Codex kör i bakgrunden: appen till `Nkc`, tester mot riktiga testdata, historikpåfyllning (4 dygn) vid första start. Instruktion: se commit-historik/STATUS; svar i scratchpad `codex1.svar`.
-- Kvar efter det: granskning (Antigravity), docs (Antigravity), starta servern med `run.sh`, Caddy-block, slutrapport.
+- Server: körs på 127.0.0.1:8090 med riktig data (`./run.sh status`). Historik fylls på 4 dygn bakåt vid start. 38 tester gröna.
+- Antigravity (claude-opus-5-5-high) gjorde en oberoende granskning: 13 fynd (vändande tåg, tåg efter midnatt, X-Forwarded-For, uppskrivningar, historikmatchning, inaktuell-varning, cache, meddelanden, felexponering i health, datumintervall, Deleted, detaljvyns uppdatering).
+- Codex rättar granskningsfynden nu.
+- Kvar: granska Codex rättningar, docs (Antigravity), Caddy-block, slutrapport.
