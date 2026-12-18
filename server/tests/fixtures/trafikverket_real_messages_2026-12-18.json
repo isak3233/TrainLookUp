@@ -1,0 +1,1263 @@
+{
+ "RESPONSE": {
+  "RESULT": [
+   {
+    "OperativeEvent": [
+     {
+      "OperativeEventId": "O261218-038",
+      "CountyNo": [
+       4
+      ],
+      "EventType": {
+       "Description": "Kontaktledning",
+       "EventTypeCode": "22"
+      },
+      "StartDateTime": "2026-12-18T13:27:26.689+01:00",
+      "EventState": 1,
+      "EventTrafficType": 0,
+      "Geometry": {
+       "SWEREF99TM": "POINT (6564079.5 584606)",
+       "WGS84": "POINT (59.207337334499954 16.481597921891797)"
+      },
+      "ModifiedDateTime": "2026-12-18T16:46:20.874+01:00",
+      "EventSection": [
+       {
+        "FromLocation": {
+         "Signature": "Bgv",
+         "CountryCode": "SE",
+         "LocationPrimaryCode": "10072",
+         "LocationIncluded": false
+        },
+        "ToLocation": {
+         "Signature": "Hnä",
+         "CountryCode": "SE",
+         "LocationPrimaryCode": "1658",
+         "LocationIncluded": false
+        }
+       }
+      ],
+      "RelatedEvent": [
+       {
+        "EventId": "5754399",
+        "EventTrafficType": 0
+       }
+      ],
+      "Version": 8815858,
+      "Deleted": false,
+      "TrafficImpact": [
+       {
+        "Id": "TRI_e8eb4d06_d357_4af2_9a75_7bc08675d58d",
+        "StartDateTime": "2026-12-18T13:28:30.067+01:00",
+        "EndDateTime": "2026-12-19T05:00:00.000+01:00",
+        "ForecastType": "TRAFIKPÅVERKAN",
+        "PublicMessage": {
+         "Header": "Incident",
+         "Description": "Sala-Linköping via Eskilstuna:\nStopp i tågtrafiken sen kl 13:25 på grund av en incident mellan Hälleforsnäs och Eskilstuna. För mer information hänvisas resenärer till sitt järnvägsbolag. Prognos för när trafiken kan återupptas är 19/12 kl 05:00. \n",
+         "StartDateTime": "2026-12-18T13:28:30.067+01:00",
+         "EndDateTime": "2026-12-19T05:00:00.000+01:00",
+         "ModifiedDateTime": "2026-12-18T15:26:14.785+01:00"
+        },
+        "SelectedSection": [
+         {
+          "OperatingLevel": 1,
+          "SectionLocation": [
+           {
+            "Signature": "Lp",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "2421",
+            "Affected": true,
+            "PossibleTravelerExchange": true,
+            "LocationOrder": 1
+           },
+           {
+            "Signature": "Lgm",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "2420",
+            "Affected": false,
+            "PossibleTravelerExchange": true,
+            "LocationOrder": 2
+           },
+           {
+            "Signature": "Gi",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "10140",
+            "Affected": false,
+            "PossibleTravelerExchange": false,
+            "LocationOrder": 3
+           },
+           {
+            "Signature": "Nh",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "10391",
+            "Affected": false,
+            "PossibleTravelerExchange": false,
+            "LocationOrder": 4
+           },
+           {
+            "Signature": "Kms",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "10268",
+            "Affected": false,
+            "PossibleTravelerExchange": true,
+            "LocationOrder": 5
+           },
+           {
+            "Signature": "Fi",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "883",
+            "Affected": false,
+            "PossibleTravelerExchange": false,
+            "LocationOrder": 6
+           },
+           {
+            "Signature": "Nr",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "2930",
+            "Affected": true,
+            "PossibleTravelerExchange": true,
+            "LocationOrder": 7
+           },
+           {
+            "Signature": "Åbs",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "10600",
+            "Affected": false,
+            "PossibleTravelerExchange": false,
+            "LocationOrder": 8
+           },
+           {
+            "Signature": "Smt",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "10458",
+            "Affected": false,
+            "PossibleTravelerExchange": false,
+            "LocationOrder": 9
+           },
+           {
+            "Signature": "Stö",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "10506",
+            "Affected": false,
+            "PossibleTravelerExchange": false,
+            "LocationOrder": 10
+           },
+           {
+            "Signature": "K",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "1968",
+            "Affected": true,
+            "PossibleTravelerExchange": true,
+            "LocationOrder": 11
+           },
+           {
+            "Signature": "Kaö",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "10731",
+            "Affected": false,
+            "PossibleTravelerExchange": false,
+            "LocationOrder": 12
+           },
+           {
+            "Signature": "Spn",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "10497",
+            "Affected": false,
+            "PossibleTravelerExchange": false,
+            "LocationOrder": 13
+           },
+           {
+            "Signature": "Sde",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "10475",
+            "Affected": false,
+            "PossibleTravelerExchange": false,
+            "LocationOrder": 14
+           },
+           {
+            "Signature": "Fle",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "901",
+            "Affected": true,
+            "PossibleTravelerExchange": true,
+            "LocationOrder": 15
+           },
+           {
+            "Signature": "Fsö",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "10109",
+            "Affected": false,
+            "PossibleTravelerExchange": false,
+            "LocationOrder": 16
+           },
+           {
+            "Signature": "Mlö",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "2676",
+            "Affected": false,
+            "PossibleTravelerExchange": false,
+            "LocationOrder": 17
+           },
+           {
+            "Signature": "Hnä",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "1658",
+            "Affected": true,
+            "PossibleTravelerExchange": true,
+            "LocationOrder": 18
+           },
+           {
+            "Signature": "Bgv",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "10072",
+            "Affected": false,
+            "PossibleTravelerExchange": false,
+            "LocationOrder": 19
+           },
+           {
+            "Signature": "Hål",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "10214",
+            "Affected": false,
+            "PossibleTravelerExchange": false,
+            "LocationOrder": 20
+           },
+           {
+            "Signature": "Skrp",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "10465",
+            "Affected": false,
+            "PossibleTravelerExchange": false,
+            "LocationOrder": 21
+           },
+           {
+            "Signature": "Et",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "806",
+            "Affected": true,
+            "PossibleTravelerExchange": true,
+            "LocationOrder": 22
+           },
+           {
+            "Signature": "Fok",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "920",
+            "Affected": false,
+            "PossibleTravelerExchange": false,
+            "LocationOrder": 23
+           },
+           {
+            "Signature": "Rke",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "10419",
+            "Affected": false,
+            "PossibleTravelerExchange": false,
+            "LocationOrder": 24
+           },
+           {
+            "Signature": "Ksus",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "10656",
+            "Affected": true,
+            "PossibleTravelerExchange": true,
+            "LocationOrder": 25
+           },
+           {
+            "Signature": "Ksu",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "2192",
+            "Affected": false,
+            "PossibleTravelerExchange": false,
+            "LocationOrder": 26
+           },
+           {
+            "Signature": "Ssh",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "10508",
+            "Affected": false,
+            "PossibleTravelerExchange": false,
+            "LocationOrder": 27
+           },
+           {
+            "Signature": "Kbä",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "2062",
+            "Affected": true,
+            "PossibleTravelerExchange": true,
+            "LocationOrder": 28
+           },
+           {
+            "Signature": "Dt",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "682",
+            "Affected": false,
+            "PossibleTravelerExchange": true,
+            "LocationOrder": 29
+           },
+           {
+            "Signature": "Våv",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "4633",
+            "Affected": false,
+            "PossibleTravelerExchange": false,
+            "LocationOrder": 30
+           },
+           {
+            "Signature": "Vå",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "4629",
+            "Affected": true,
+            "PossibleTravelerExchange": true,
+            "LocationOrder": 31
+           },
+           {
+            "Signature": "Vån",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "4632",
+            "Affected": false,
+            "PossibleTravelerExchange": false,
+            "LocationOrder": 32
+           },
+           {
+            "Signature": "Tb",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "4097",
+            "Affected": false,
+            "PossibleTravelerExchange": false,
+            "LocationOrder": 33
+           },
+           {
+            "Signature": "Rt",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "3165",
+            "Affected": true,
+            "PossibleTravelerExchange": true,
+            "LocationOrder": 34
+           },
+           {
+            "Signature": "Sl",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "3352",
+            "Affected": true,
+            "PossibleTravelerExchange": true,
+            "LocationOrder": 35
+           }
+          ],
+          "FromLocation": {
+           "Signature": "Lp",
+           "CountryCode": "SE",
+           "LocationPrimaryCode": "2421",
+           "LocationIncluded": true
+          },
+          "ToLocation": {
+           "Signature": "Sl",
+           "CountryCode": "SE",
+           "LocationPrimaryCode": "3352",
+           "LocationIncluded": true
+          },
+          "ViaLocation": {
+           "Signature": "K",
+           "CountryCode": "SE",
+           "LocationPrimaryCode": "1968",
+           "LocationIncluded": true
+          }
+         },
+         {
+          "OperatingLevel": 4,
+          "SectionLocation": [
+           {
+            "Signature": "Bgv",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "10072",
+            "Affected": false,
+            "PossibleTravelerExchange": false,
+            "LocationOrder": 36
+           },
+           {
+            "Signature": "Hnä",
+            "CountryCode": "SE",
+            "LocationPrimaryCode": "1658",
+            "Affected": true,
+            "PossibleTravelerExchange": true,
+            "LocationOrder": 37
+           }
+          ],
+          "FromLocation": {
+           "Signature": "Bgv",
+           "CountryCode": "SE",
+           "LocationPrimaryCode": "10072",
+           "LocationIncluded": false
+          },
+          "ToLocation": {
+           "Signature": "Hnä",
+           "CountryCode": "SE",
+           "LocationPrimaryCode": "1658",
+           "LocationIncluded": false
+          }
+         }
+        ],
+        "Version": 8814626,
+        "ModifiedDateTime": "2026-12-18T15:26:17.328+01:00"
+       }
+      ],
+      "ModifiedTime": "2026-12-18T15:46:21.932Z"
+     }
+    ]
+   },
+   {
+    "TrainStationMessage": [
+     {
+      "Id": "1500adde-0c5d-098d-08df-5adf141a366e",
+      "MediaType": "Monitor",
+      "LocationCode": "Nkc",
+      "StartDateTime": "2026-12-15T20:06:00.000+01:00",
+      "EndDateTime": "2026-12-15T20:41:12.429+01:00",
+      "SplitActivationTime": false,
+      "FreeText": "Stockholm-Malmö, Stockholm-Norrköping via \nNyköping, Norrköping-Motala/Tranås, Sala \nLinköping: Stopp i tågtrafiken mellan \nNorrköping och Kimstad sedan 20:05 p.g.a. \nincident. Vi återkommer med mer information.",
+      "Status": "Normal",
+      "VersionNumber": 4,
+      "ActiveDays": "y",
+      "MonitorAttributes": {
+       "CommuterMonitor": false,
+       "BigScreenMonitorActivated": true
+      },
+      "Deleted": false,
+      "ModifiedTime": "2026-12-15T19:41:12.817Z"
+     },
+     {
+      "Id": "1500adde-0c5d-098d-08df-5adf141a3672",
+      "MediaType": "Monitor",
+      "LocationCode": "Nr",
+      "StartDateTime": "2026-12-15T20:06:00.000+01:00",
+      "EndDateTime": "2026-12-15T20:41:12.429+01:00",
+      "SplitActivationTime": false,
+      "FreeText": "Stockholm-Malmö, Stockholm-Norrköping via \nNyköping, Norrköping-Motala/Tranås, Sala \nLinköping: Stopp i tågtrafiken mellan \nNorrköping och Kimstad sedan 20:05 p.g.a. \nincident. Vi återkommer med mer information.",
+      "Status": "Normal",
+      "VersionNumber": 4,
+      "ActiveDays": "y",
+      "MonitorAttributes": {
+       "CommuterMonitor": false,
+       "BigScreenMonitorActivated": true
+      },
+      "Deleted": false,
+      "ModifiedTime": "2026-12-15T19:41:12.831Z"
+     },
+     {
+      "Id": "1500adde-0c5d-098d-08df-5adf141a3688",
+      "MediaType": "Utrop",
+      "LocationCode": "Nkc",
+      "StartDateTime": "2026-12-15T20:06:00.000+01:00",
+      "EndDateTime": "2026-12-15T20:41:12.429+01:00",
+      "SplitActivationTime": false,
+      "FreeText": "Det är stopp i tågtrafiken mellan Norrköping och Kimstad, sedan klockan 20:05, p.g.a. incident. Vi återkommer, så snart som möjligt, med mer information. ",
+      "Status": "Hog",
+      "VersionNumber": 4,
+      "ActiveDays": "y",
+      "PublicAnnouncementAttributes": {
+       "EnglishPublicAnnouncementActivated": false,
+       "PublicAnnouncementPlanList": {
+        "PublicAnnouncementPlan": [
+         {
+          "ValidFrom": "2026-12-15T20:06:00.000+01:00",
+          "ValidTo": "2026-12-15T23:56:00.000+01:00",
+          "ActiveDays": "y",
+          "PublicAnnouncementOccasionList": {
+           "PublicAnnouncementOccasion": [
+            1206,
+            1216,
+            1226,
+            1236,
+            1246,
+            1256,
+            1266,
+            1276,
+            1286,
+            1296,
+            1306,
+            1316,
+            1326,
+            1336,
+            1346,
+            1356,
+            1366,
+            1376,
+            1386,
+            1396,
+            1406,
+            1416,
+            1426,
+            1436
+           ]
+          }
+         }
+        ]
+       },
+       "PublicAnnouncementZoneList": {
+        "PublicAnnouncementZone": [
+         "Nkc"
+        ]
+       }
+      },
+      "Deleted": false,
+      "ModifiedTime": "2026-12-15T19:41:12.942Z"
+     },
+     {
+      "Id": "1500adde-0c5d-098d-08df-5adf141a368c",
+      "MediaType": "Utrop",
+      "LocationCode": "Nr",
+      "StartDateTime": "2026-12-15T20:06:00.000+01:00",
+      "EndDateTime": "2026-12-15T20:41:12.429+01:00",
+      "SplitActivationTime": false,
+      "FreeText": "Det är stopp i tågtrafiken mellan Norrköping och Kimstad, sedan klockan 20:05, p.g.a. incident. Vi återkommer, så snart som möjligt, med mer information. ",
+      "Status": "Hog",
+      "VersionNumber": 4,
+      "ActiveDays": "y",
+      "PublicAnnouncementAttributes": {
+       "EnglishPublicAnnouncementActivated": false,
+       "PublicAnnouncementPlanList": {
+        "PublicAnnouncementPlan": [
+         {
+          "ValidFrom": "2026-12-15T20:06:00.000+01:00",
+          "ValidTo": "2026-12-15T23:56:00.000+01:00",
+          "ActiveDays": "y",
+          "PublicAnnouncementOccasionList": {
+           "PublicAnnouncementOccasion": [
+            1206,
+            1216,
+            1226,
+            1236,
+            1246,
+            1256,
+            1266,
+            1276,
+            1286,
+            1296,
+            1306,
+            1316,
+            1326,
+            1336,
+            1346,
+            1356,
+            1366,
+            1376,
+            1386,
+            1396,
+            1406,
+            1416,
+            1426,
+            1436
+           ]
+          }
+         }
+        ]
+       },
+       "PublicAnnouncementZoneList": {
+        "PublicAnnouncementZone": [
+         "Nr"
+        ]
+       }
+      },
+      "Deleted": false,
+      "ModifiedTime": "2026-12-15T19:41:12.959Z"
+     },
+     {
+      "Id": "1500adde-1c5d-7723-08df-5ae03cadad5b",
+      "MediaType": "Monitor",
+      "LocationCode": "Nkc",
+      "StartDateTime": "2026-12-15T20:06:00.000+01:00",
+      "EndDateTime": "2026-12-15T22:02:11.378+01:00",
+      "SplitActivationTime": false,
+      "FreeText": "Stockholm-Malmö, Stockholm-Norrköping via \nNyköping, Norrköping-Motala/Tranås, Sala \nLinköping: Tågtrafiken är åter igång efter \ntidigare incident mellan Norrköping och \nKimstad. Se respektive avgång.",
+      "Status": "Normal",
+      "VersionNumber": 3,
+      "ActiveDays": "y",
+      "MonitorAttributes": {
+       "CommuterMonitor": false,
+       "BigScreenMonitorActivated": true
+      },
+      "Deleted": false,
+      "ModifiedTime": "2026-12-15T21:02:11.753Z"
+     },
+     {
+      "Id": "1500adde-1c5d-7723-08df-5ae03cadad5f",
+      "MediaType": "Monitor",
+      "LocationCode": "Nr",
+      "StartDateTime": "2026-12-15T20:06:00.000+01:00",
+      "EndDateTime": "2026-12-15T22:02:11.378+01:00",
+      "SplitActivationTime": false,
+      "FreeText": "Stockholm-Malmö, Stockholm-Norrköping via \nNyköping, Norrköping-Motala/Tranås, Sala \nLinköping: Tågtrafiken är åter igång efter \ntidigare incident mellan Norrköping och \nKimstad. Se respektive avgång.",
+      "Status": "Normal",
+      "VersionNumber": 3,
+      "ActiveDays": "y",
+      "MonitorAttributes": {
+       "CommuterMonitor": false,
+       "BigScreenMonitorActivated": true
+      },
+      "Deleted": false,
+      "ModifiedTime": "2026-12-15T21:02:11.771Z"
+     },
+     {
+      "Id": "1500adde-1c5d-7723-08df-5ae03cadad75",
+      "MediaType": "Utrop",
+      "LocationCode": "Nkc",
+      "StartDateTime": "2026-12-15T20:06:00.000+01:00",
+      "EndDateTime": "2026-12-15T22:02:11.378+01:00",
+      "SplitActivationTime": false,
+      "FreeText": "Tågtrafiken är åter igång efter tidigare incident mellan Norköping och Kimstad. Förseningar kan kvarstå. Se information, för respektive avgång. ",
+      "Status": "Hog",
+      "VersionNumber": 3,
+      "ActiveDays": "y",
+      "PublicAnnouncementAttributes": {
+       "EnglishPublicAnnouncementActivated": false,
+       "PublicAnnouncementPlanList": {
+        "PublicAnnouncementPlan": [
+         {
+          "ValidFrom": "2026-12-15T20:06:00.000+01:00",
+          "ValidTo": "2026-12-15T23:56:00.000+01:00",
+          "ActiveDays": "y",
+          "PublicAnnouncementOccasionList": {
+           "PublicAnnouncementOccasion": [
+            1206,
+            1216,
+            1226,
+            1236,
+            1246,
+            1256,
+            1266,
+            1276,
+            1286,
+            1296,
+            1306,
+            1316,
+            1326,
+            1336,
+            1346,
+            1356,
+            1366,
+            1376,
+            1386,
+            1396,
+            1406,
+            1416,
+            1426,
+            1436
+           ]
+          }
+         }
+        ]
+       },
+       "PublicAnnouncementZoneList": {
+        "PublicAnnouncementZone": [
+         "Nkc"
+        ]
+       }
+      },
+      "Deleted": false,
+      "ModifiedTime": "2026-12-15T21:02:11.889Z"
+     },
+     {
+      "Id": "1500adde-1c5d-7723-08df-5ae03cadad79",
+      "MediaType": "Utrop",
+      "LocationCode": "Nr",
+      "StartDateTime": "2026-12-15T20:06:00.000+01:00",
+      "EndDateTime": "2026-12-15T22:02:11.378+01:00",
+      "SplitActivationTime": false,
+      "FreeText": "Tågtrafiken är åter igång efter tidigare incident mellan Norköping och Kimstad. Förseningar kan kvarstå. Se information, för respektive avgång. ",
+      "Status": "Hog",
+      "VersionNumber": 3,
+      "ActiveDays": "y",
+      "PublicAnnouncementAttributes": {
+       "EnglishPublicAnnouncementActivated": false,
+       "PublicAnnouncementPlanList": {
+        "PublicAnnouncementPlan": [
+         {
+          "ValidFrom": "2026-12-15T20:06:00.000+01:00",
+          "ValidTo": "2026-12-15T23:56:00.000+01:00",
+          "ActiveDays": "y",
+          "PublicAnnouncementOccasionList": {
+           "PublicAnnouncementOccasion": [
+            1206,
+            1216,
+            1226,
+            1236,
+            1246,
+            1256,
+            1266,
+            1276,
+            1286,
+            1296,
+            1306,
+            1316,
+            1326,
+            1336,
+            1346,
+            1356,
+            1366,
+            1376,
+            1386,
+            1396,
+            1406,
+            1416,
+            1426,
+            1436
+           ]
+          }
+         }
+        ]
+       },
+       "PublicAnnouncementZoneList": {
+        "PublicAnnouncementZone": [
+         "Nr"
+        ]
+       }
+      },
+      "Deleted": false,
+      "ModifiedTime": "2026-12-15T21:02:11.916Z"
+     },
+     {
+      "Id": "1500adde-0c5d-0a8d-08df-5b565d03a6f3",
+      "MediaType": "Monitor",
+      "LocationCode": "Nr",
+      "StartDateTime": "2026-12-16T10:18:00.000+01:00",
+      "EndDateTime": "2026-12-16T11:47:04.189+01:00",
+      "SplitActivationTime": false,
+      "FreeText": "Stockholm-Malmö, Norrköping-Motala/Tranås: \nTågtrafiken är åter igång efter tidigare \nobehöriga i spårområdet mellan Linköping och \nVikingstad. Förseningar kan kvarstå, se \nrespektive avgång.",
+      "Status": "Normal",
+      "VersionNumber": 4,
+      "ActiveDays": "y",
+      "MonitorAttributes": {
+       "CommuterMonitor": false,
+       "BigScreenMonitorActivated": true
+      },
+      "Deleted": false,
+      "ModifiedTime": "2026-12-16T10:47:04.354Z"
+     },
+     {
+      "Id": "1500adde-0c5d-0a8d-08df-5b565d03a705",
+      "MediaType": "Utrop",
+      "LocationCode": "Nr",
+      "StartDateTime": "2026-12-16T10:18:00.000+01:00",
+      "EndDateTime": "2026-12-16T11:47:04.189+01:00",
+      "SplitActivationTime": false,
+      "FreeText": "Tågtrafiken är åter igång efter tidigare obehöriga i spårområdet mellan Linköping och Vikingstad. Förseningar kan kvarstå. Se information, för respektive avgång. ",
+      "Status": "Hog",
+      "VersionNumber": 4,
+      "ActiveDays": "y",
+      "PublicAnnouncementAttributes": {
+       "EnglishPublicAnnouncementActivated": false,
+       "PublicAnnouncementPlanList": {
+        "PublicAnnouncementPlan": [
+         {
+          "ValidFrom": "2026-12-16T10:18:00.000+01:00",
+          "ValidTo": "2026-12-16T23:58:00.000+01:00",
+          "ActiveDays": "y",
+          "PublicAnnouncementOccasionList": {
+           "PublicAnnouncementOccasion": [
+            618,
+            628,
+            638,
+            648,
+            658,
+            668,
+            678,
+            688,
+            698,
+            708,
+            718,
+            728,
+            738,
+            748,
+            758,
+            768,
+            778,
+            788,
+            798,
+            808,
+            818,
+            828,
+            838,
+            848,
+            858,
+            868,
+            878,
+            888,
+            898,
+            908,
+            918,
+            928,
+            938,
+            948,
+            958,
+            968,
+            978,
+            988,
+            998,
+            1008,
+            1018,
+            1028,
+            1038,
+            1048,
+            1058,
+            1068,
+            1078,
+            1088,
+            1098,
+            1108,
+            1118,
+            1128,
+            1138,
+            1148,
+            1158,
+            1168,
+            1178,
+            1188,
+            1198,
+            1208,
+            1218,
+            1228,
+            1238,
+            1248,
+            1258,
+            1268,
+            1278,
+            1288,
+            1298,
+            1308,
+            1318,
+            1328,
+            1338,
+            1348,
+            1358,
+            1368,
+            1378,
+            1388,
+            1398,
+            1408,
+            1418,
+            1428,
+            1438
+           ]
+          }
+         }
+        ]
+       },
+       "PublicAnnouncementZoneList": {
+        "PublicAnnouncementZone": [
+         "Nr"
+        ]
+       }
+      },
+      "Deleted": false,
+      "ModifiedTime": "2026-12-16T10:47:04.616Z"
+     },
+     {
+      "Id": "1500adde-1c5d-2523-08df-5b55c902153b",
+      "MediaType": "Monitor",
+      "LocationCode": "Nr",
+      "StartDateTime": "2026-12-16T10:18:00.000+01:00",
+      "EndDateTime": "2026-12-16T19:01:41.129+01:00",
+      "SplitActivationTime": false,
+      "FreeText": "Stockholm-Malmö, Norrköping-Motala/Tranås: \nStopp i tågtrafiken mellan Linköping och \nVikingstad sedan 10:15 p.g.a. obehöriga i \nspårområdet. Vi återkommer så snart som \nmöjligt med mer information.",
+      "Status": "Normal",
+      "VersionNumber": 4,
+      "ActiveDays": "y",
+      "MonitorAttributes": {
+       "CommuterMonitor": false,
+       "BigScreenMonitorActivated": true
+      },
+      "Deleted": false,
+      "ModifiedTime": "2026-12-16T18:01:41.589Z"
+     },
+     {
+      "Id": "1500adde-1c5d-2523-08df-5b55c902154d",
+      "MediaType": "Utrop",
+      "LocationCode": "Nr",
+      "StartDateTime": "2026-12-16T10:18:00.000+01:00",
+      "EndDateTime": "2026-12-16T19:01:41.129+01:00",
+      "SplitActivationTime": false,
+      "FreeText": "Det är stopp i tågtrafiken mellan Linköping och Vikingstad, sedan klockan 10:15, p.g.a. obehöriga i spårområdet. Vi återkommer, så snart som möjligt, med mer information. ",
+      "Status": "Hog",
+      "VersionNumber": 4,
+      "ActiveDays": "y",
+      "PublicAnnouncementAttributes": {
+       "EnglishPublicAnnouncementActivated": false,
+       "PublicAnnouncementPlanList": {
+        "PublicAnnouncementPlan": [
+         {
+          "ValidFrom": "2026-12-16T10:18:00.000+01:00",
+          "ValidTo": "2026-12-16T23:58:00.000+01:00",
+          "ActiveDays": "y",
+          "PublicAnnouncementOccasionList": {
+           "PublicAnnouncementOccasion": [
+            618,
+            628,
+            638,
+            648,
+            658,
+            668,
+            678,
+            688,
+            698,
+            708,
+            718,
+            728,
+            738,
+            748,
+            758,
+            768,
+            778,
+            788,
+            798,
+            808,
+            818,
+            828,
+            838,
+            848,
+            858,
+            868,
+            878,
+            888,
+            898,
+            908,
+            918,
+            928,
+            938,
+            948,
+            958,
+            968,
+            978,
+            988,
+            998,
+            1008,
+            1018,
+            1028,
+            1038,
+            1048,
+            1058,
+            1068,
+            1078,
+            1088,
+            1098,
+            1108,
+            1118,
+            1128,
+            1138,
+            1148,
+            1158,
+            1168,
+            1178,
+            1188,
+            1198,
+            1208,
+            1218,
+            1228,
+            1238,
+            1248,
+            1258,
+            1268,
+            1278,
+            1288,
+            1298,
+            1308,
+            1318,
+            1328,
+            1338,
+            1348,
+            1358,
+            1368,
+            1378,
+            1388,
+            1398,
+            1408,
+            1418,
+            1428,
+            1438
+           ]
+          }
+         }
+        ]
+       },
+       "PublicAnnouncementZoneList": {
+        "PublicAnnouncementZone": [
+         "Nr"
+        ]
+       }
+      },
+      "Deleted": false,
+      "ModifiedTime": "2026-12-16T18:01:42.033Z"
+     },
+     {
+      "Id": "1500adde-1c5d-2523-08df-5b4a15aa4f7c",
+      "MediaType": "Monitor",
+      "LocationCode": "Nr",
+      "StartDateTime": "2026-12-16T08:55:00.000+01:00",
+      "EndDateTime": "2026-12-16T19:22:55.998+01:00",
+      "SplitActivationTime": false,
+      "FreeText": "Sala-Linköping: Förseningar i tågtrafiken \np.g.a. växelfel mellan Eskilstuna och \nKvicksund. Informationen kommer att \nuppdateras efter hand på respektive avgång.",
+      "Status": "Normal",
+      "VersionNumber": 4,
+      "ActiveDays": "y",
+      "MonitorAttributes": {
+       "CommuterMonitor": false,
+       "BigScreenMonitorActivated": true
+      },
+      "Deleted": false,
+      "ModifiedTime": "2026-12-16T18:22:56.342Z"
+     },
+     {
+      "Id": "1500adde-0c5d-098d-08df-5aef0337d249",
+      "MediaType": "Monitor",
+      "LocationCode": "Nkc",
+      "StartDateTime": "2026-12-15T22:03:00.000+01:00",
+      "EndDateTime": "2026-12-17T00:00:19.654+01:00",
+      "SplitActivationTime": false,
+      "FreeText": "Tillfälliga tekniska problem med \nhögtalarsystemet. Var extra uppmärksam på \ninformation som visas på skyltar och \nmonitorer.",
+      "Status": "Normal",
+      "VersionNumber": 3,
+      "ActiveDays": "yy",
+      "MonitorAttributes": {
+       "CommuterMonitor": false,
+       "BigScreenMonitorActivated": true
+      },
+      "Deleted": false,
+      "ModifiedTime": "2026-12-16T23:00:19.959Z"
+     },
+     {
+      "Id": "1500adde-0c5d-098d-08df-5d057043300d",
+      "MediaType": "Monitor",
+      "LocationCode": "Nr",
+      "StartDateTime": "2026-12-18T13:31:00.000+01:00",
+      "EndDateTime": "2026-12-18T13:50:04.957+01:00",
+      "SplitActivationTime": false,
+      "FreeText": "Sala-Linköping: Tågtrafiken är åter igång \nefter tidigare incident mellan Hälleforsnäs \noch Eskilstuna . Förseningar kan kvarstå, se \nrespektive avgång.",
+      "Status": "Normal",
+      "VersionNumber": 1,
+      "ActiveDays": "y",
+      "MonitorAttributes": {
+       "CommuterMonitor": false,
+       "BigScreenMonitorActivated": true
+      },
+      "Deleted": false,
+      "ModifiedTime": "2026-12-18T12:50:05.119Z"
+     },
+     {
+      "Id": "1500adde-1c5d-7723-08df-5d032d1cc223",
+      "MediaType": "Monitor",
+      "LocationCode": "Nr",
+      "StartDateTime": "2026-12-18T13:31:00.000+01:00",
+      "EndDateTime": "2026-12-18T23:59:00.000+01:00",
+      "SplitActivationTime": false,
+      "FreeText": "Sala-Linköping: Stopp i tågtrafiken mellan \nHälleforsnäs och Eskilstuna sedan 13:26 \np.g.a. en incident. Tågtrafiken beräknas \nåterupptas den 19 december kl. 05:00.",
+      "Status": "Normal",
+      "VersionNumber": 3,
+      "ActiveDays": "y",
+      "MonitorAttributes": {
+       "CommuterMonitor": false,
+       "BigScreenMonitorActivated": true
+      },
+      "Deleted": false,
+      "ModifiedTime": "2026-12-18T15:02:18.848Z"
+     },
+     {
+      "Id": "1500adde-1c5d-7723-08df-5d17e9106766",
+      "MediaType": "Utrop",
+      "LocationCode": "Nr",
+      "StartDateTime": "2026-12-18T13:31:00.000+01:00",
+      "EndDateTime": "2026-12-18T23:59:00.000+01:00",
+      "SplitActivationTime": false,
+      "FreeText": "Det är stopp i tågtrafiken mellan Hälleforsnäs och Eskilstuna , sedan klockan 13:26, p.g.a. en incident. ",
+      "Status": "Hog",
+      "VersionNumber": 3,
+      "ActiveDays": "y",
+      "PublicAnnouncementAttributes": {
+       "EnglishPublicAnnouncementActivated": false,
+       "PublicAnnouncementPlanList": {
+        "PublicAnnouncementPlan": [
+         {
+          "ValidFrom": "2026-12-18T13:31:00.000+01:00",
+          "ValidTo": "2026-12-18T23:51:00.000+01:00",
+          "ActiveDays": "y",
+          "PublicAnnouncementOccasionList": {
+           "PublicAnnouncementOccasion": [
+            811,
+            821,
+            831,
+            841,
+            851,
+            861,
+            871,
+            881,
+            891,
+            901,
+            911,
+            921,
+            931,
+            941,
+            951,
+            961,
+            971,
+            981,
+            991,
+            1001,
+            1011,
+            1021,
+            1031,
+            1041,
+            1051,
+            1061,
+            1071,
+            1081,
+            1091,
+            1101,
+            1111,
+            1121,
+            1131,
+            1141,
+            1151,
+            1161,
+            1171,
+            1181,
+            1191,
+            1201,
+            1211,
+            1221,
+            1231,
+            1241,
+            1251,
+            1261,
+            1271,
+            1281,
+            1291,
+            1301,
+            1311,
+            1321,
+            1331,
+            1341,
+            1351,
+            1361,
+            1371,
+            1381,
+            1391,
+            1401,
+            1411,
+            1421,
+            1431
+           ]
+          }
+         }
+        ]
+       },
+       "PublicAnnouncementZoneList": {
+        "PublicAnnouncementZone": [
+         "Nr"
+        ]
+       }
+      },
+      "Deleted": false,
+      "ModifiedTime": "2026-12-18T15:02:19.057Z"
+     },
+     {
+      "Id": "1500adde-1c5d-2523-08df-5d1882394a80",
+      "MediaType": "Utrop",
+      "LocationCode": "Nr",
+      "StartDateTime": "2026-12-18T16:03:00.000+01:00",
+      "EndDateTime": "2026-12-18T23:59:00.000+01:00",
+      "SplitActivationTime": false,
+      "FreeText": "Det är förseningar i tågtrafiken p.g.a. en incident mellan Kvicksund och Kolbäck. Informationen kommer att uppdateras efter hand, på respektive avgång. ",
+      "Status": "Hog",
+      "VersionNumber": 2,
+      "ActiveDays": "y",
+      "PublicAnnouncementAttributes": {
+       "EnglishPublicAnnouncementActivated": false,
+       "PublicAnnouncementPlanList": {
+        "PublicAnnouncementPlan": [
+         {
+          "ValidFrom": "2026-12-18T16:03:00.000+01:00",
+          "ValidTo": "2026-12-18T23:53:00.000+01:00",
+          "ActiveDays": "y",
+          "PublicAnnouncementOccasionList": {
+           "PublicAnnouncementOccasion": [
+            963,
+            973,
+            983,
+            993,
+            1003,
+            1013,
+            1023,
+            1033,
+            1043,
+            1053,
+            1063,
+            1073,
+            1083,
+            1093,
+            1103,
+            1113,
+            1123,
+            1133,
+            1143,
+            1153,
+            1163,
+            1173,
+            1183,
+            1193,
+            1203,
+            1213,
+            1223,
+            1233,
+            1243,
+            1253,
+            1263,
+            1273,
+            1283,
+            1293,
+            1303,
+            1313,
+            1323,
+            1333,
+            1343,
+            1353,
+            1363,
+            1373,
+            1383,
+            1393,
+            1403,
+            1413,
+            1423,
+            1433
+           ]
+          }
+         }
+        ]
+       },
+       "PublicAnnouncementZoneList": {
+        "PublicAnnouncementZone": [
+         "Nr"
+        ]
+       }
+      },
+      "Deleted": false,
+      "ModifiedTime": "2026-12-18T15:29:45.085Z"
+     },
+     {
+      "Id": "1500adde-1c5d-2523-08df-5d1882394a6e",
+      "MediaType": "Monitor",
+      "LocationCode": "Nr",
+      "StartDateTime": "2026-12-18T16:03:00.000+01:00",
+      "EndDateTime": "2026-12-18T23:59:00.000+01:00",
+      "SplitActivationTime": false,
+      "FreeText": "Sala-Linköping: Förseningar i tågtrafiken \np.g.a. en incident mellan Kvicksund och \nKolbäck. Informationen kommer att uppdateras \nefter hand på respektive avgång.",
+      "Status": "Normal",
+      "VersionNumber": 3,
+      "ActiveDays": "y",
+      "MonitorAttributes": {
+       "CommuterMonitor": false,
+       "BigScreenMonitorActivated": true
+      },
+      "Deleted": false,
+      "ModifiedTime": "2026-12-18T15:32:19.147Z"
+     }
+    ]
+   }
+  ]
+ }
+}

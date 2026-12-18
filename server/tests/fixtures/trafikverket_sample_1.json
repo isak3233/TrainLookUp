@@ -1,0 +1,329 @@
+{
+ "RESPONSE": {
+  "RESULT": [
+   {
+    "TrainAnnouncement": [
+     {
+      "ActivityType": "Avgang",
+      "AdvertisedTimeAtLocation": "2027-01-11T06:00:00.000+01:00",
+      "AdvertisedTrainIdent": "1232",
+      "Canceled": true,
+      "LocationSignature": "Nkc",
+      "ScheduledDepartureDateTime": "2027-01-11T00:00:00.000+01:00",
+      "InformationOwner": "Mälardalstrafik AB",
+      "ModifiedTime": "2027-01-11T05:50:12.345+01:00",
+      "EstimatedTimeIsPreliminary": false,
+      "Deviation": [
+       {
+        "Code": "ANA088",
+        "Description": "Inställt"
+       }
+      ],
+      "ProductInformation": [
+       {
+        "Code": "PNA014",
+        "Description": "Mälartåg"
+       }
+      ]
+     },
+     {
+      "ActivityType": "Ankomst",
+      "AdvertisedTimeAtLocation": "2027-01-11T06:35:00.000+01:00",
+      "AdvertisedTrainIdent": "1232",
+      "Canceled": true,
+      "LocationSignature": "Nr",
+      "ScheduledDepartureDateTime": "2027-01-11T00:00:00.000+01:00",
+      "InformationOwner": "Mälardalstrafik AB",
+      "ModifiedTime": "2027-01-11T05:50:12.345+01:00",
+      "EstimatedTimeIsPreliminary": false,
+      "ProductInformation": [
+       {
+        "Code": "PNA014",
+        "Description": "Mälartåg"
+       }
+      ]
+     },
+     {
+      "ActivityType": "Avgang",
+      "AdvertisedTimeAtLocation": "2027-01-11T05:20:00.000+01:00",
+      "AdvertisedTrainIdent": "1233",
+      "Canceled": true,
+      "LocationSignature": "Nr",
+      "ScheduledDepartureDateTime": "2027-01-11T00:00:00.000+01:00",
+      "InformationOwner": "Mälardalstrafik AB",
+      "ModifiedTime": "2027-01-11T05:50:12.345+01:00",
+      "EstimatedTimeIsPreliminary": false,
+      "Deviation": [
+       {
+        "Code": "ANA088",
+        "Description": "Inställt"
+       }
+      ],
+      "ProductInformation": [
+       {
+        "Code": "PNA014",
+        "Description": "Mälartåg"
+       }
+      ]
+     },
+     {
+      "ActivityType": "Ankomst",
+      "AdvertisedTimeAtLocation": "2027-01-11T06:00:00.000+01:00",
+      "AdvertisedTrainIdent": "1233",
+      "Canceled": true,
+      "LocationSignature": "Nkc",
+      "ScheduledDepartureDateTime": "2027-01-11T00:00:00.000+01:00",
+      "InformationOwner": "Mälardalstrafik AB",
+      "ModifiedTime": "2027-01-11T05:50:12.345+01:00",
+      "EstimatedTimeIsPreliminary": false,
+      "ProductInformation": [
+       {
+        "Code": "PNA014",
+        "Description": "Mälartåg"
+       }
+      ]
+     },
+     {
+      "ActivityType": "Avgang",
+      "AdvertisedTimeAtLocation": "2027-01-11T06:30:00.000+01:00",
+      "AdvertisedTrainIdent": "1234",
+      "Canceled": false,
+      "LocationSignature": "Nkc",
+      "ScheduledDepartureDateTime": "2027-01-11T00:00:00.000+01:00",
+      "InformationOwner": "Mälardalstrafik AB",
+      "ModifiedTime": "2027-01-11T05:50:12.345+01:00",
+      "EstimatedTimeIsPreliminary": false,
+      "EstimatedTimeAtLocation": "2027-01-11T07:00:00.000+01:00",
+      "Deviation": [
+       {
+        "Code": "ANA088",
+        "Description": "Ersättningsbuss"
+       }
+      ],
+      "ProductInformation": [
+       {
+        "Code": "PNA014",
+        "Description": "Mälartåg"
+       }
+      ]
+     },
+     {
+      "ActivityType": "Ankomst",
+      "AdvertisedTimeAtLocation": "2027-01-11T07:05:00.000+01:00",
+      "AdvertisedTrainIdent": "1234",
+      "Canceled": false,
+      "LocationSignature": "Nr",
+      "ScheduledDepartureDateTime": "2027-01-11T00:00:00.000+01:00",
+      "InformationOwner": "Mälardalstrafik AB",
+      "ModifiedTime": "2027-01-11T05:50:12.345+01:00",
+      "EstimatedTimeIsPreliminary": false,
+      "EstimatedTimeAtLocation": "2027-01-11T07:35:00.000+01:00",
+      "ProductInformation": [
+       {
+        "Code": "PNA014",
+        "Description": "Mälartåg"
+       }
+      ]
+     },
+     {
+      "ActivityType": "Avgang",
+      "AdvertisedTimeAtLocation": "2027-01-11T07:00:00.000+01:00",
+      "AdvertisedTrainIdent": "1235",
+      "Canceled": false,
+      "LocationSignature": "Nr",
+      "ScheduledDepartureDateTime": "2027-01-11T00:00:00.000+01:00",
+      "InformationOwner": "Mälardalstrafik AB",
+      "ModifiedTime": "2027-01-11T05:50:12.345+01:00",
+      "EstimatedTimeIsPreliminary": false,
+      "ProductInformation": [
+       {
+        "Code": "PNA014",
+        "Description": "Mälartåg"
+       }
+      ]
+     },
+     {
+      "ActivityType": "Ankomst",
+      "AdvertisedTimeAtLocation": "2027-01-11T07:40:00.000+01:00",
+      "AdvertisedTrainIdent": "1235",
+      "Canceled": false,
+      "LocationSignature": "Nkc",
+      "ScheduledDepartureDateTime": "2027-01-11T00:00:00.000+01:00",
+      "InformationOwner": "Mälardalstrafik AB",
+      "ModifiedTime": "2027-01-11T05:50:12.345+01:00",
+      "EstimatedTimeIsPreliminary": false,
+      "ProductInformation": [
+       {
+        "Code": "PNA014",
+        "Description": "Mälartåg"
+       }
+      ]
+     },
+     {
+      "ActivityType": "Avgang",
+      "AdvertisedTimeAtLocation": "2027-01-11T07:30:00.000+01:00",
+      "AdvertisedTrainIdent": "1236",
+      "Canceled": false,
+      "LocationSignature": "Nkc",
+      "ScheduledDepartureDateTime": "2027-01-11T00:00:00.000+01:00",
+      "InformationOwner": "Mälardalstrafik AB",
+      "ModifiedTime": "2027-01-11T05:50:12.345+01:00",
+      "EstimatedTimeIsPreliminary": false,
+      "TimeAtLocation": "2027-01-11T07:31:00.000+01:00",
+      "ProductInformation": [
+       {
+        "Code": "PNA014",
+        "Description": "Mälartåg"
+       }
+      ]
+     },
+     {
+      "ActivityType": "Ankomst",
+      "AdvertisedTimeAtLocation": "2027-01-11T08:05:00.000+01:00",
+      "AdvertisedTrainIdent": "1236",
+      "Canceled": false,
+      "LocationSignature": "Nr",
+      "ScheduledDepartureDateTime": "2027-01-11T00:00:00.000+01:00",
+      "InformationOwner": "Mälardalstrafik AB",
+      "ModifiedTime": "2027-01-11T05:50:12.345+01:00",
+      "EstimatedTimeIsPreliminary": false,
+      "ProductInformation": [
+       {
+        "Code": "PNA014",
+        "Description": "Mälartåg"
+       }
+      ]
+     },
+     {
+      "ActivityType": "Avgang",
+      "AdvertisedTimeAtLocation": "2027-01-11T08:00:00.000+01:00",
+      "AdvertisedTrainIdent": "1237",
+      "Canceled": false,
+      "LocationSignature": "Nr",
+      "ScheduledDepartureDateTime": "2027-01-11T00:00:00.000+01:00",
+      "InformationOwner": "Mälardalstrafik AB",
+      "ModifiedTime": "2027-01-11T05:50:12.345+01:00",
+      "EstimatedTimeIsPreliminary": false,
+      "EstimatedTimeAtLocation": "2027-01-11T08:00:00.000+01:00",
+      "ProductInformation": [
+       {
+        "Code": "PNA014",
+        "Description": "Mälartåg"
+       }
+      ]
+     },
+     {
+      "ActivityType": "Ankomst",
+      "AdvertisedTimeAtLocation": "2027-01-11T08:40:00.000+01:00",
+      "AdvertisedTrainIdent": "1237",
+      "Canceled": false,
+      "LocationSignature": "Nkc",
+      "ScheduledDepartureDateTime": "2027-01-11T00:00:00.000+01:00",
+      "InformationOwner": "Mälardalstrafik AB",
+      "ModifiedTime": "2027-01-11T05:50:12.345+01:00",
+      "EstimatedTimeIsPreliminary": false,
+      "EstimatedTimeAtLocation": "2027-01-11T08:40:00.000+01:00",
+      "ProductInformation": [
+       {
+        "Code": "PNA014",
+        "Description": "Mälartåg"
+       }
+      ]
+     },
+     {
+      "ActivityType": "Avgang",
+      "AdvertisedTimeAtLocation": "2027-01-11T08:30:00.000+01:00",
+      "AdvertisedTrainIdent": "1238",
+      "Canceled": false,
+      "LocationSignature": "Nkc",
+      "ScheduledDepartureDateTime": "2027-01-11T00:00:00.000+01:00",
+      "InformationOwner": "Mälardalstrafik AB",
+      "ModifiedTime": "2027-01-11T05:50:12.345+01:00",
+      "EstimatedTimeIsPreliminary": false,
+      "ProductInformation": [
+       {
+        "Code": "PNA014",
+        "Description": "Mälartåg"
+       }
+      ]
+     },
+     {
+      "ActivityType": "Ankomst",
+      "AdvertisedTimeAtLocation": "2027-01-11T09:05:00.000+01:00",
+      "AdvertisedTrainIdent": "1238",
+      "Canceled": false,
+      "LocationSignature": "Nr",
+      "ScheduledDepartureDateTime": "2027-01-11T00:00:00.000+01:00",
+      "InformationOwner": "Mälardalstrafik AB",
+      "ModifiedTime": "2027-01-11T05:50:12.345+01:00",
+      "EstimatedTimeIsPreliminary": false,
+      "ProductInformation": [
+       {
+        "Code": "PNA014",
+        "Description": "Mälartåg"
+       }
+      ]
+     },
+     {
+      "ActivityType": "Avgang",
+      "AdvertisedTimeAtLocation": "2027-01-11T09:00:00.000+01:00",
+      "AdvertisedTrainIdent": "9001",
+      "Canceled": false,
+      "LocationSignature": "Nkc",
+      "ScheduledDepartureDateTime": "2027-01-11T00:00:00.000+01:00",
+      "InformationOwner": "Mälardalstrafik AB",
+      "ModifiedTime": "2027-01-11T05:50:12.345+01:00",
+      "EstimatedTimeIsPreliminary": false,
+      "ProductInformation": [
+       {
+        "Code": "PNA014",
+        "Description": "Mälartåg"
+       }
+      ]
+     },
+     {
+      "ActivityType": "Ankomst",
+      "AdvertisedTimeAtLocation": "2027-01-11T09:10:00.000+01:00",
+      "AdvertisedTrainIdent": "9002",
+      "Canceled": false,
+      "LocationSignature": "Nkc",
+      "ScheduledDepartureDateTime": "2027-01-11T00:00:00.000+01:00",
+      "InformationOwner": "Mälardalstrafik AB",
+      "ModifiedTime": "2027-01-11T05:50:12.345+01:00",
+      "EstimatedTimeIsPreliminary": false,
+      "ProductInformation": [
+       {
+        "Code": "PNA014",
+        "Description": "Mälartåg"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "TrainStationMessage": [
+     {
+      "Id": "7a1f-nkc",
+      "MediaType": "Monitor",
+      "LocationCode": "Nkc",
+      "StartDateTime": "2026-12-01T04:00:00.000+01:00",
+      "FreeText": "Signalfel vid Nyköping C ger förseningar.",
+      "Status": "Normal",
+      "Deleted": false,
+      "ModifiedTime": "2026-12-01T03:00:00.000Z"
+     },
+     {
+      "Id": "7a1f-nr",
+      "MediaType": "Monitor",
+      "LocationCode": "Nr",
+      "StartDateTime": "2026-12-01T04:00:00.000+01:00",
+      "FreeText": "Signalfel vid Nyköping C ger förseningar.",
+      "Status": "Normal",
+      "Deleted": false,
+      "ModifiedTime": "2026-12-01T03:00:00.000Z"
+     }
+    ]
+   }
+  ]
+ }
+}
