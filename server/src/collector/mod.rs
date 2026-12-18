@@ -30,13 +30,19 @@ pub async fn process_body(state: &AppState, body: &str, now: DateTime<Utc>) -> R
     Ok(())
 }
 
-async fn fetch_body(client: &reqwest::Client, state: &AppState) -> Result<String> {
+async fn fetch_body(client: &reqwest::Client, state: &AppState, startup: bool) -> Result<String> {
     let key = state
         .config
         .api_key
         .as_deref()
         .ok_or_else(|| anyhow!("ingen API-nyckel"))?;
-    let backfill: bool = sqlx::query_scalar("SELECT NOT EXISTS(SELECT 1 FROM departures)")
+    let backfill = startup
+        && sqlx::query_scalar::<_, bool>(
+            "SELECT NOT EXISTS(SELECT 1 FROM departures WHERE scheduled <= ?)",
+        )
+        .bind(crate::timeutil::ts(
+            &(Utc::now() - chrono::Duration::days(3)),
+        ))
         .fetch_one(&state.pool)
         .await?;
     let xml = query::build_request(key, &state.config.operator, backfill);
@@ -56,9 +62,9 @@ async fn fetch_body(client: &reqwest::Client, state: &AppState) -> Result<String
 }
 
 /// One fetch cycle. Errors are recorded in the status (scrubbed of the key), never propagated.
-pub async fn fetch_once(client: &reqwest::Client, state: &AppState) {
+async fn fetch_once(client: &reqwest::Client, state: &AppState, startup: bool) -> bool {
     let now = Utc::now();
-    let result = match fetch_body(client, state).await {
+    let result = match fetch_body(client, state, startup).await {
         Ok(body) => process_body(state, &body, now).await,
         Err(e) => Err(e),
     };
@@ -66,7 +72,9 @@ pub async fn fetch_once(client: &reqwest::Client, state: &AppState) {
     if let Err(e) = &result {
         tracing::warn!(error = %e, "fetch failed");
     }
+    let success = result.is_ok();
     state.record_attempt(now, result).await;
+    success
 }
 
 pub async fn run(state: AppState) {
@@ -87,8 +95,11 @@ pub async fn run(state: AppState) {
     };
     let mut ticker = tokio::time::interval(Duration::from_secs(state.config.fetch_interval_secs));
     ticker.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+    let mut startup = true;
     loop {
         ticker.tick().await;
-        fetch_once(&client, &state).await;
+        if fetch_once(&client, &state, startup).await {
+            startup = false;
+        }
     }
 }

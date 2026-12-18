@@ -303,6 +303,7 @@ struct HistoryDto {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct MessageDto {
+    relevant: bool,
     id: String,
     header: Option<String>,
     text: String,
@@ -394,6 +395,7 @@ async fn departure_detail(
         .messages
         .iter()
         .map(|m| MessageDto {
+            relevant: assess::message_relevant(&m.text, &train_number),
             id: m.id.clone(),
             header: m.header.clone(),
             text: m.text.clone(),

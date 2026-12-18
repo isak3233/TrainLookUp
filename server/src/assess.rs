@@ -95,7 +95,10 @@ pub fn build_input(dep: &DepRow, ctx: &Context) -> PredictionInput {
             delay_minutes: t.arrival_delay_minutes(),
         }),
         history: ctx.history.clone(),
-        active_message: !ctx.messages.is_empty(),
+        active_message: ctx
+            .messages
+            .iter()
+            .any(|m| message_relevant(&m.text, &dep.train_number)),
     }
 }
 
@@ -170,3 +173,26 @@ pub async fn recompute(pool: &SqlitePool, now: DateTime<Utc>) -> Result<usize> {
     Ok(inserted)
 }
 
+pub(crate) fn message_relevant(text: &str, train: &str) -> bool {
+    let text = text.to_lowercase();
+    text.contains("nyköping")
+        || (text.contains("norrköping") && text.contains("stockholm"))
+        || text
+            .split(|c: char| !c.is_alphanumeric() && c != '_')
+            .any(|word| word == train)
+}
+
+#[test]
+fn station_message_relevance() {
+    let relevant = |text| message_relevant(text, "247");
+    assert!(!relevant(
+        "Sala-Linköping: Stopp mellan Hälleforsnäs och Eskilstuna"
+    ));
+    assert!(relevant(
+        "Stockholm-Norrköping via Nyköping: Stopp i tågtrafiken"
+    ));
+    assert!(relevant("NYKÖPING"));
+    assert!(relevant("norrköping–STOCKHOLM"));
+    assert!(relevant("Tåg 247: inställt"));
+    assert!(!relevant("Norrköping 1247 2470 A247 247_B"));
+}

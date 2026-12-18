@@ -235,3 +235,21 @@ async fn nk_alias_maps_to_nkc() {
     assert_eq!(st, StatusCode::OK);
     assert_eq!(l["from"], "Nkc");
 }
+
+#[tokio::test]
+async fn backfilled_outcomes_and_unrelated_station_message() {
+    let state = new_state(Config::for_test()).await;
+    let sample = SAMPLE_1.replace("Nyköping C", "Sala");
+    ingest(&state, &sample).await;
+    ingest(&state, &sample.replace("2027-01-11", "2027-01-10")).await;
+    for (train, outcome) in [("1232", "canceled"), ("1236", "departed")] {
+        let (_, detail) = get(&state, &format!("/api/departures/2027-01-11/{train}")).await;
+        assert_eq!(detail["history"]["daysWithData"], 1);
+        let entry = &detail["history"]["outcomes"][0];
+        assert_eq!(entry["outcome"], outcome);
+        assert_eq!(entry["delayMinutes"].is_number(), outcome == "departed");
+    }
+    let (_, detail) = get(&state, "/api/departures/2027-01-11/1234").await;
+    assert_eq!(detail["messages"][0]["relevant"], false);
+    assert_eq!(detail["departure"]["score"], 80);
+}
