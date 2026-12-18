@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Tågkropp -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,32 h40 a6,6 0 0 1 6,6 v28 a6,6 0 0 1 -6,6 h-40 a6,6 0 0 1 -6,-6 v-28 a6,6 0 0 1 6,-6 z" />
+    <!-- Fönster -->
+    <path
+        android:fillColor="#1565C0"
+        android:pathData="M36,38 h36 v14 h-36 z" />
+    <!-- Strålkastare -->
+    <path
+        android:fillColor="#FFC107"
+        android:pathData="M38,60 m-3,0 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0 z" />
+    <path
+        android:fillColor="#FFC107"
+        android:pathData="M70,60 m-3,0 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0 z" />
+    <!-- Räls -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M30,78 h48 v3 h-48 z" />
+</vector>

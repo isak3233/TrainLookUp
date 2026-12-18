@@ -9,7 +9,7 @@ Allt byggs och körs direkt på Oracle-servern (aarch64, Oracle Linux 9) i `~/pr
 | 1 | API-kontrakt (JSON-format för list, detalj, health) | ledaren (Opus) | klar, se nedan |
 | 2 | Rust-server i `server/`: insamling, SQLite, prognos, API, tester, exempelsvar | underagent `sonnet` | pågår |
 | 3 | Android-app i `android/` (Kotlin, Compose) | underagent `sonnet` | pågår |
-| 4 | Android-verktyg på aarch64: JDK, SDK, aapt2 för arm64, inom projektmappen | ledaren | pågår |
+| 4 | Android-verktyg på aarch64: JDK, SDK, aapt2 för arm64, inom projektmappen | ledaren | klar: Temurin JDK 17, SDK platform 35 + build-tools 35.0.0, Gradle 8.11.1, aapt2 arm64 (statisk, från github.com/lzhiyong/android-sdk-tools 35.0.2) i `android/.toolchain/` |
 | 5 | Bygga APK, köra servern med `run.sh` på 127.0.0.1:8090 | ledaren | kvar |
 | 6 | Uppdatera docs så att de stämmer | underagent `haiku`/ledaren | kvar |
 | 7 | Slutgranskning (säkerhet, prognoslogik) | ledaren | kvar |

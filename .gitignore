@@ -24,3 +24,7 @@ captures/
 .idea/
 *.iml
 .DS_Store
+
+# Lokala byggverktyg (JDK, Android SDK, Gradle-cache)
+android/.toolchain/
+data/
