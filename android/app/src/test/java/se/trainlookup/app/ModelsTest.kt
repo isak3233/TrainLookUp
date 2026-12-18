@@ -8,9 +8,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import se.trainlookup.app.data.DeparturesResponse
 import se.trainlookup.app.data.DetailResponse
+import se.trainlookup.app.data.Direction
 import se.trainlookup.app.data.Level
 
 class ModelsTest {
+    @Test
+    fun restoresDirections() {
+        assertEquals("Nkc", Direction.fromPreference(null).from)
+        assertEquals("Nkc", Direction.fromPreference("Nk").from)
+        assertEquals("Nkc", Direction.fromPreference("NR_NK").to)
+    }
+
     private val json = Json { ignoreUnknownKeys = true }
 
     @Test
@@ -19,11 +27,11 @@ class ModelsTest {
         {
           "updatedAt": "2027-01-11T06:12:00Z",
           "date": "2027-01-11",
-          "from": "Nk", "to": "Nr",
+          "from": "Nkc", "to": "Nr",
           "somethingNew": 42,
           "departures": [
             {
-              "trafficDate": "2027-01-11", "trainNumber": "1234", "from": "Nk", "to": "Nr",
+              "trafficDate": "2027-01-11", "trainNumber": "1234", "from": "Nkc", "to": "Nr",
               "scheduled": "2027-01-11T06:30:00Z", "estimated": "2027-01-11T07:00:00Z", "actual": null,
               "scheduledArrival": "2027-01-11T07:10:00Z", "estimatedArrival": null,
               "delayMinutes": 30, "canceled": false, "departed": false,
@@ -31,7 +39,7 @@ class ModelsTest {
               "reasons": ["30 minuter försenat"], "deviations": ["Ersättningsbuss"]
             },
             {
-              "trafficDate": "2027-01-11", "trainNumber": "1236", "from": "Nk", "to": "Nr",
+              "trafficDate": "2027-01-11", "trainNumber": "1236", "from": "Nkc", "to": "Nr",
               "scheduled": "2027-01-11T07:30:00Z", "estimated": null, "actual": null,
               "scheduledArrival": null, "estimatedArrival": null,
               "delayMinutes": null, "canceled": true, "departed": false,
@@ -60,7 +68,7 @@ class ModelsTest {
         {
           "updatedAt": null,
           "departure": {
-            "trafficDate": "2027-01-11", "trainNumber": "1234", "from": "Nk", "to": "Nr",
+            "trafficDate": "2027-01-11", "trainNumber": "1234", "from": "Nkc", "to": "Nr",
             "scheduled": "2027-01-11T06:30:00Z", "estimated": null, "actual": null,
             "scheduledArrival": null, "estimatedArrival": null, "delayMinutes": null,
             "canceled": false, "departed": false, "score": 10, "level": "likely",
@@ -73,7 +81,7 @@ class ModelsTest {
             {"trainNumber": "1232", "scheduled": "2027-01-11T05:30:00Z", "estimated": null, "actual": null,
              "delayMinutes": null, "canceled": false, "departed": true}
           ],
-          "turningTrain": {"trainNumber": "1235", "from": "Nr", "to": "Nk", "scheduledArrival": "2027-01-11T06:20:00Z",
+          "turningTrain": {"trainNumber": "1235", "from": "Nr", "to": "Nkc", "scheduledArrival": "2027-01-11T06:20:00Z",
              "estimatedArrival": null, "actualArrival": null, "delayMinutes": null, "canceled": true},
           "history": {"daysWithData": 2, "canceledCount": 0, "used": false,
              "outcomes": [{"trafficDate": "2027-01-10", "trainNumber": "1234", "outcome": "departed", "delayMinutes": 3}]},

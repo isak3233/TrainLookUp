@@ -27,4 +27,4 @@ captures/
 
 # Lokala byggverktyg (JDK, Android SDK, Gradle-cache)
 android/.toolchain/
-data/
+/data/

@@ -36,7 +36,10 @@ async fn fetch_body(client: &reqwest::Client, state: &AppState) -> Result<String
         .api_key
         .as_deref()
         .ok_or_else(|| anyhow!("ingen API-nyckel"))?;
-    let xml = query::build_request(key, &state.config.operator);
+    let backfill: bool = sqlx::query_scalar("SELECT NOT EXISTS(SELECT 1 FROM departures)")
+        .fetch_one(&state.pool)
+        .await?;
+    let xml = query::build_request(key, &state.config.operator, backfill);
     let resp = client
         .post(&state.config.trafikverket_url)
         .header("Content-Type", "text/xml")

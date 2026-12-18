@@ -18,7 +18,7 @@ class TimeFormatTest {
     ) = Departure(
         trafficDate = "2027-01-11",
         trainNumber = "1234",
-        from = "Nk",
+        from = "Nkc",
         to = "Nr",
         scheduled = scheduled,
         actual = actual,

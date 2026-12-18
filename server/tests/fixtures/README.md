@@ -1,8 +1,14 @@
 # Test fixtures
 
 The `trafikverket_sample_*.json` files are **fabricated** from the documented schema
-(`TrainAnnouncement` 1.9, `TrainStationMessage` 1.0, see docs/DATAKALLA.md). They are **not** real
-responses from Trafikverket; train numbers, times and messages are invented. Replace or add real
+(`TrainAnnouncement` 1.9 and `TrainStationMessage` 1.0). Train numbers, times and messages are invented.
+
+The `trafikverket_real_*.json` files are real Trafikverket responses captured on 2026-12-18 and contain no API key.
+
+- `trafikverket_real_trainannouncement_2026-12-18.json` contains Mälartåg announcements at Nkc and Nr for December 15–19.
+- `trafikverket_real_messages_2026-12-18.json` contains OperativeEvent and TrainStationMessage results.
+
+## Fabricated scenarios
 captures here once an API key is available and the response shape has been verified.
 
 - `trafikverket_sample_1.json`: one poll. Contains a canceled pair (1232 Nkc->Nr, 1233 Nr->Nkc),
