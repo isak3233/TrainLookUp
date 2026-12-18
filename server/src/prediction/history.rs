@@ -48,8 +48,7 @@ impl HistorySummary {
     }
 }
 
-/// One entry per traffic date, newest first. A candidate matches if it has the same train
-/// number or a scheduled time of day within the tolerance. Same train number is preferred.
+/// One entry per traffic date, newest first. Allow 30 minutes for the same number. Same train number is preferred.
 pub fn select_history(
     train_number: &str,
     time_of_day_min: i64,
@@ -59,7 +58,8 @@ pub fn select_history(
     for c in candidates {
         let diff = (c.time_of_day_min - time_of_day_min).abs();
         let same = c.train_number == train_number;
-        if !same && diff > HISTORY_TIME_TOLERANCE_MIN {
+        let diff = diff.min(1440 - diff);
+        if diff > if same { 30 } else { HISTORY_TIME_TOLERANCE_MIN } {
             continue;
         }
         // lower rank is better: same number first, then closest time
@@ -101,13 +101,14 @@ mod tests {
     }
 
     #[test]
-    fn matches_number_or_time_and_picks_one_per_day() {
+    fn matches_time_and_picks_one_per_day() {
         let cands = vec![
             c("2027-01-10", "1234", 390, Outcome::Departed),
             c("2027-01-10", "9999", 391, Outcome::Canceled), // same day, other number: loses
             c("2027-01-09", "5555", 393, Outcome::Canceled), // time within 5 min
             c("2027-01-08", "5555", 420, Outcome::Departed), // too far
-            c("2027-01-07", "1234", 600, Outcome::Departed), // same number, other time
+            c("2027-01-07", "1234", 420, Outcome::Departed),
+            c("2027-01-06", "1234", 600, Outcome::Departed), // same number, other time
         ];
         let h = select_history("1234", 390, &cands);
         let dates: Vec<_> = h.iter().map(|e| e.traffic_date.as_str()).collect();

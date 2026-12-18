@@ -64,8 +64,9 @@ class TimeFormatTest {
     fun upcomingFilter() {
         val now = Instant.parse("2027-01-11T06:30:00Z")
         assertTrue(TimeFormat.isUpcoming(dep("2027-01-11T07:00:00Z"), now))
-        // Försenat tåg som borde ha gått men inte avgått än
-        assertTrue(TimeFormat.isUpcoming(dep("2027-01-11T06:00:00Z"), now))
+        assertFalse(TimeFormat.isUpcoming(dep("2027-01-11T06:00:00Z"), now))
+        assertTrue(TimeFormat.isUpcoming(dep("2027-01-11T06:20:00Z"), now))
+        assertTrue(TimeFormat.isUpcoming(dep("2027-01-11T06:00:00Z").copy(estimated = "2027-01-11T06:35:00Z"), now))
         // Avgått för 5 min sedan visas, för 20 min sedan visas inte
         assertTrue(TimeFormat.isUpcoming(dep("2027-01-11T06:25:00Z", actual = "2027-01-11T06:25:00Z", departed = true), now))
         assertFalse(TimeFormat.isUpcoming(dep("2027-01-11T06:10:00Z", actual = "2027-01-11T06:10:00Z", departed = true), now))

@@ -22,6 +22,8 @@ import se.trainlookup.app.util.TimeFormat
 
 data class MainUiState(
     val direction: Direction,
+    val date: String? = null,
+    val stale: Boolean = false,
     val loaded: Boolean = false,
     val refreshing: Boolean = false,
     val departures: List<Departure> = emptyList(),
@@ -61,6 +63,8 @@ class MainViewModel(
                 _state.update {
                     it.copy(
                         loaded = true,
+                        date = result.data.date,
+                        stale = TimeFormat.isStale(result.data.updatedAt, now),
                         refreshing = false,
                         departures = upcoming,
                         updatedAt = result.data.updatedAt,
@@ -72,7 +76,19 @@ class MainViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _state.update { it.copy(refreshing = false, error = errorMessage(e)) }
+                val now = Instant.now()
+                _state.update { old ->
+                    if (old.date != TimeFormat.today()) {
+                        MainUiState(direction, error = errorMessage(e))
+                    } else {
+                        old.copy(
+                            refreshing = false,
+                            stale = TimeFormat.isStale(old.updatedAt, now),
+                            departures = old.departures.filter { TimeFormat.isUpcoming(it, now) },
+                            error = errorMessage(e),
+                        )
+                    }
+                }
             }
         }
     }

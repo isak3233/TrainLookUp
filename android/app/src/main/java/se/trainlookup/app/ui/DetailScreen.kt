@@ -31,7 +31,6 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import java.time.Instant
 import se.trainlookup.app.TrainApp
 import se.trainlookup.app.data.DetailResponse
 import se.trainlookup.app.data.Level
@@ -47,6 +46,8 @@ fun DetailScreen(trafficDate: String, trainNumber: String, onBack: () -> Unit) {
         factory = DetailViewModel.factory(container, trafficDate, trainNumber),
     )
     val state by vm.state.collectAsStateWithLifecycle()
+
+    AutoRefresh(vm) { vm.refresh(manual = false) }
 
     Scaffold(
         topBar = {
@@ -75,9 +76,12 @@ fun DetailScreen(trafficDate: String, trainNumber: String, onBack: () -> Unit) {
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                state.cachedAtMillis?.let {
+                    Banner("Ingen anslutning – visar sparad data från ${TimeFormat.hhmmMillis(it)}", isWarning = true)
+                }
                 state.error?.let { Banner(it, isWarning = true) }
                 if (detail != null) {
-                    DetailContent(detail)
+                    DetailContent(detail, state.stale)
                 } else if (state.loading) {
                     Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator()
@@ -100,11 +104,11 @@ private fun Section(title: String, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun DetailContent(d: DetailResponse) {
+private fun DetailContent(d: DetailResponse, stale: Boolean) {
     val dep = d.departure
     val level = dep.assessment
     val canceled = level == Level.CANCELED
-    val updated = if (d.updatedAt == null) "okänt" else TimeFormat.hhmm(d.updatedAt)
+    val updated = if (d.updatedAt == null) "okänt" else TimeFormat.timestamp(d.updatedAt)
 
     // Översikt
     Section("${stationName(dep.from)} → ${stationName(dep.to)}") {
@@ -136,7 +140,7 @@ private fun DetailContent(d: DetailResponse) {
             Text(arr, style = MaterialTheme.typography.bodyMedium)
         }
         Text("Senast uppdaterad på servern: $updated", style = MaterialTheme.typography.bodySmall)
-        if (TimeFormat.isStale(d.updatedAt, Instant.now())) {
+        if (stale) {
             Banner("Varning: serverns data är gammal eller saknas.", isWarning = true)
         }
     }

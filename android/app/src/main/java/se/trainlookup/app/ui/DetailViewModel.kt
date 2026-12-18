@@ -5,6 +5,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import java.time.Instant
+import se.trainlookup.app.util.TimeFormat
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,6 +19,8 @@ import se.trainlookup.app.data.TrainRepository
 import se.trainlookup.app.data.errorMessage
 
 data class DetailUiState(
+    val stale: Boolean = false,
+    val cachedAtMillis: Long? = null,
     val loading: Boolean = true,
     val refreshing: Boolean = false,
     val detail: DetailResponse? = null,
@@ -30,22 +35,29 @@ class DetailViewModel(
     private val _state = MutableStateFlow(DetailUiState())
     val state: StateFlow<DetailUiState> = _state.asStateFlow()
 
-    init {
-        load(manual = false)
-    }
+    private var job: Job? = null
 
-    fun refresh() = load(manual = true)
-
-    private fun load(manual: Boolean) {
-        viewModelScope.launch {
+    fun refresh(manual: Boolean = true) {
+        job?.cancel()
+        job = viewModelScope.launch {
             if (manual) _state.update { it.copy(refreshing = true) }
             try {
                 val d = repo.detail(trafficDate, trainNumber)
-                _state.update { DetailUiState(loading = false, detail = d) }
+                _state.value = DetailUiState(
+                    loading = false,
+                    detail = d.data,
+                    stale = TimeFormat.isStale(d.data.updatedAt, Instant.now()),
+                    cachedAtMillis = d.cachedAtMillis,
+                )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _state.update { it.copy(loading = false, refreshing = false, error = errorMessage(e)) }
+                _state.update { it.copy(
+                    loading = false,
+                    refreshing = false,
+                    stale = TimeFormat.isStale(it.detail?.updatedAt, Instant.now()),
+                    error = errorMessage(e),
+                ) }
             }
         }
     }

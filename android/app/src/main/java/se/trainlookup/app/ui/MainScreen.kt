@@ -36,7 +36,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import java.time.Instant
 import kotlinx.coroutines.delay
 import se.trainlookup.app.TrainApp
 import se.trainlookup.app.data.Departure
@@ -53,15 +52,7 @@ fun MainScreen(onOpen: (Departure) -> Unit) {
     val vm: MainViewModel = viewModel(factory = MainViewModel.factory(container))
     val state by vm.state.collectAsStateWithLifecycle()
 
-    val lifecycleOwner = LocalLifecycleOwner.current
-    LaunchedEffect(lifecycleOwner) {
-        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            while (true) {
-                vm.refresh(manual = false)
-                delay(AUTO_REFRESH_MS)
-            }
-        }
-    }
+    AutoRefresh(vm) { vm.refresh(manual = false) }
 
     Scaffold(
         topBar = { TopAppBar(title = { Text("Tåg Nyköping–Norrköping") }) },
@@ -91,7 +82,7 @@ fun MainScreen(onOpen: (Departure) -> Unit) {
                     item { Banner(msg, isWarning = true) }
                 }
                 if (state.loaded) {
-                    item { UpdatedInfo(updatedAt = state.updatedAt) }
+                    item { UpdatedInfo(state.updatedAt, state.stale) }
                 }
                 if (!state.loaded && state.error == null) {
                     item {
@@ -139,15 +130,15 @@ private fun DirectionToggle(selected: Direction, onSelect: (Direction) -> Unit) 
 }
 
 @Composable
-private fun UpdatedInfo(updatedAt: String?) {
+private fun UpdatedInfo(updatedAt: String?, stale: Boolean) {
     val text = if (updatedAt == null) {
         "Senast uppdaterad på servern: okänt"
     } else {
-        "Senast uppdaterad på servern: ${TimeFormat.hhmm(updatedAt)}"
+        "Senast uppdaterad på servern: ${TimeFormat.timestamp(updatedAt)}"
     }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(text, style = MaterialTheme.typography.bodySmall)
-        if (TimeFormat.isStale(updatedAt, Instant.now())) {
+        if (stale) {
             Banner(
                 "Varning: serverns data är gammal eller saknas. Tiderna kan vara inaktuella.",
                 isWarning = true,
@@ -188,6 +179,19 @@ private fun DepartureRow(dep: Departure, onClick: () -> Unit) {
                 }
             }
             AssessmentChip(level)
+        }
+    }
+}
+
+@Composable
+internal fun AutoRefresh(key: Any, refresh: () -> Unit) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(lifecycleOwner, key) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                refresh()
+                delay(AUTO_REFRESH_MS)
+            }
         }
     }
 }

@@ -26,7 +26,10 @@ use crate::{NK, NR};
 pub fn router(state: AppState) -> Router {
     Router::new()
         .route("/api/departures", get(list_departures))
-        .route("/api/departures/{traffic_date}/{train_number}", get(departure_detail))
+        .route(
+            "/api/departures/{traffic_date}/{train_number}",
+            get(departure_detail),
+        )
         .route("/api/health", get(health))
         .with_state(state)
 }
@@ -36,7 +39,9 @@ pub fn protect(router: Router, trust_forwarded_for: bool) -> Router {
     let cfg = GovernorConfigBuilder::default()
         .per_millisecond(500)
         .burst_size(30)
-        .key_extractor(ClientIp { trust_forwarded_for })
+        .key_extractor(ClientIp {
+            trust_forwarded_for,
+        })
         .finish()
         .expect("valid rate limit config");
     let cfg = Arc::new(cfg);
@@ -47,9 +52,11 @@ pub fn protect(router: Router, trust_forwarded_for: bool) -> Router {
             limiter.retain_recent();
         }
     });
-    router
-        .layer(GovernorLayer::new(cfg))
-        .layer(CorsLayer::new().allow_origin(Any).allow_methods([Method::GET]))
+    router.layer(GovernorLayer::new(cfg)).layer(
+        CorsLayer::new()
+            .allow_origin(Any)
+            .allow_methods([Method::GET]),
+    )
 }
 
 #[derive(Clone)]
@@ -57,16 +64,18 @@ pub struct ClientIp {
     pub trust_forwarded_for: bool,
 }
 
-/// Client address: first hop of X-Forwarded-For when trusted, else the peer address.
+/// Client address: last hop of X-Forwarded-For when trusted, else the peer address.
 pub fn client_ip(headers: &HeaderMap, peer: Option<IpAddr>, trust: bool) -> Option<IpAddr> {
-    if trust {
-        let first = headers
-            .get("x-forwarded-for")
+    if trust && peer.is_some_and(|ip| ip.is_loopback()) {
+        let last = headers
+            .get_all("x-forwarded-for")
+            .iter()
+            .next_back()
             .and_then(|v| v.to_str().ok())
-            .and_then(|v| v.split(',').next())
+            .and_then(|v| v.rsplit(',').next())
             .and_then(|v| v.trim().parse::<IpAddr>().ok());
-        if first.is_some() {
-            return first;
+        if last.is_some() {
+            return last;
         }
     }
     peer
@@ -121,7 +130,9 @@ fn parse_station(s: Option<&String>, name: &str) -> Result<&'static str, ApiErro
     match s.map(|s| s.as_str()) {
         Some(v) if v.eq_ignore_ascii_case(NK) || v.eq_ignore_ascii_case("Nk") => Ok(NK),
         Some(v) if v.eq_ignore_ascii_case(NR) => Ok(NR),
-        _ => Err(ApiError::bad(&format!("Ogiltigt värde för '{name}' (Nk eller Nr)"))),
+        _ => Err(ApiError::bad(&format!(
+            "Ogiltigt värde för '{name}' (Nk eller Nr)"
+        ))),
     }
 }
 
@@ -129,7 +140,12 @@ fn parse_date(s: &str) -> Result<NaiveDate, ApiError> {
     if s.len() != 10 {
         return Err(ApiError::bad("Ogiltigt datum (YYYY-MM-DD)"));
     }
-    NaiveDate::parse_from_str(s, "%Y-%m-%d").map_err(|_| ApiError::bad("Ogiltigt datum (YYYY-MM-DD)"))
+    let date = NaiveDate::parse_from_str(s, "%Y-%m-%d")
+        .map_err(|_| ApiError::bad("Ogiltigt datum (YYYY-MM-DD)"))?;
+    if !(-7..=1).contains(&(date - local_date(&Utc::now())).num_days()) {
+        return Err(ApiError::bad("Datum utanför tillåtet intervall"));
+    }
+    Ok(date)
 }
 
 fn check_train_number(s: &str) -> Result<(), ApiError> {
@@ -183,6 +199,14 @@ fn departure_dto(d: &DepRow, a: &Assessment) -> DepartureDto {
     }
 }
 
+fn stored_assessment(s: &crate::db::models::StoredAssessment) -> Assessment {
+    Assessment {
+        score: s.score.map(|v| v as i32),
+        level: level_from_str(&s.level),
+        reasons: serde_json::from_str(&s.reasons).unwrap_or_default(),
+    }
+}
+
 fn level_from_str(s: &str) -> Level {
     match s {
         "uncertain" => Level::Uncertain,
@@ -222,19 +246,29 @@ async fn list_departures(
         None => local_date(&now),
     };
     let date_s = date.to_string();
-    let rows = queries::list_departures(&state.pool, &date_s, from, to).await?;
-    let stored = queries::latest_assessments(&state.pool, &date_s, from, to).await?;
+    let mut rows = queries::list_departures(&state.pool, &date_s, from, to).await?;
+    let mut stored = queries::latest_assessments(&state.pool, &date_s, from, to).await?;
+    if !q.contains_key("date") {
+        let yesterday = (date - chrono::Duration::days(1)).to_string();
+        let prior = queries::list_departures(&state.pool, &yesterday, from, to).await?;
+        rows.extend(
+            prior.into_iter().filter(|d| {
+                d.est().unwrap_or_else(|| d.sched()) >= now - chrono::Duration::hours(1)
+            }),
+        );
+        stored.extend(queries::latest_assessments(&state.pool, &yesterday, from, to).await?);
+        rows.sort_by(|a, b| a.scheduled.cmp(&b.scheduled));
+    }
     let mut departures = Vec::with_capacity(rows.len());
     for r in &rows {
         let a = if let Some(a) = assess::finished_assessment(r) {
             a
         } else if let Some(s) = stored.get(&r.id) {
-            Assessment {
-                score: s.score.map(|v| v as i32),
-                level: level_from_str(&s.level),
-                reasons: serde_json::from_str(&s.reasons).unwrap_or_default(),
-            }
+            stored_assessment(s)
         } else {
+            if date < local_date(&now) {
+                continue;
+            }
             assess::compute(&state.pool, r, now).await?.assessment
         };
         departures.push(departure_dto(r, &a));
@@ -333,7 +367,23 @@ async fn departure_detail(
     let dep = queries::get_departure(&state.pool, &date, &train_number)
         .await?
         .ok_or_else(|| ApiError(StatusCode::NOT_FOUND, "Avgången hittades inte".into()))?;
-    let c = assess::compute(&state.pool, &dep, Utc::now()).await?;
+    let now = Utc::now();
+    let c = if date < local_date(&now).to_string() {
+        let assessment = if let Some(a) = assess::finished_assessment(&dep) {
+            a
+        } else {
+            let s = queries::latest_assessment(&state.pool, dep.id)
+                .await?
+                .ok_or_else(|| ApiError(StatusCode::NOT_FOUND, "Bedömning saknas".into()))?;
+            stored_assessment(&s)
+        };
+        assess::Computed {
+            assessment,
+            ctx: assess::load_context(&state.pool, &dep, now).await?,
+        }
+    } else {
+        assess::compute(&state.pool, &dep, now).await?
+    };
     let sched = dep.sched();
 
     let delay_history = c
@@ -438,7 +488,16 @@ async fn health(State(state): State<AppState>) -> Json<Health> {
         collector_enabled: enabled,
         last_successful_fetch: st.last_success.as_ref().map(ts),
         last_attempt: st.last_attempt.as_ref().map(ts),
-        last_error: st.last_error.as_ref().map(|e| state.config.scrub(e)),
+        last_error: st.last_error.as_ref().map(|e| match e.as_str() {
+            "timeout" | "parse_error" | "network_error" | "api_error" => e.clone(),
+            s if s
+                .strip_prefix("http_status_")
+                .is_some_and(|v| v.len() == 3 && v.bytes().all(|b| b.is_ascii_digit())) =>
+            {
+                e.clone()
+            }
+            _ => "api_error".into(),
+        }),
         server_time: ts(&now),
         version: env!("CARGO_PKG_VERSION"),
     })
@@ -453,7 +512,10 @@ mod tests {
         let mut h = HeaderMap::new();
         h.insert("x-forwarded-for", "203.0.113.5, 10.0.0.1".parse().unwrap());
         let peer: Option<IpAddr> = Some("127.0.0.1".parse().unwrap());
-        assert_eq!(client_ip(&h, peer, true), Some("203.0.113.5".parse().unwrap()));
+        assert_eq!(client_ip(&h, peer, true), Some("10.0.0.1".parse().unwrap()));
+        let remote = Some("192.0.2.1".parse().unwrap());
+        assert_eq!(client_ip(&h, remote, true), remote);
+        assert_eq!(client_ip(&h, None, true), None);
         assert_eq!(client_ip(&h, peer, false), peer);
         h.insert("x-forwarded-for", "garbage".parse().unwrap());
         assert_eq!(client_ip(&h, peer, true), peer);
@@ -465,7 +527,10 @@ mod tests {
         assert!(check_train_number("1234567").is_err());
         assert!(check_train_number("12a").is_err());
         assert!(check_train_number("").is_err());
-        assert!(parse_date("2027-01-11").is_ok());
+        for n in [-8, -7, 0, 1, 2] {
+            let date = local_date(&Utc::now()) + chrono::Duration::days(n);
+            assert_eq!(parse_date(&date.to_string()).is_ok(), (-7..=1).contains(&n));
+        }
         assert!(parse_date("2027-13-11").is_err());
         assert!(parse_date("2027-1-1").is_err());
     }

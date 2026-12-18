@@ -17,7 +17,7 @@ fn operator_filter(operator: &str) -> String {
     format!("<EQ name=\"ProductInformation.Description\" value=\"{op}\"/>")
 }
 
-const ANNOUNCEMENT_FIELDS: [&str; 11] = [
+const ANNOUNCEMENT_FIELDS: [&str; 12] = [
     "AdvertisedTrainIdent",
     "ActivityType",
     "LocationSignature",
@@ -26,6 +26,7 @@ const ANNOUNCEMENT_FIELDS: [&str; 11] = [
     "EstimatedTimeIsPreliminary",
     "TimeAtLocation",
     "Canceled",
+    "Deleted",
     "Deviation",
     "ScheduledDepartureDateTime",
     "ModifiedTime",
@@ -55,7 +56,7 @@ pub fn build_request(api_key: &str, operator: &str, backfill: bool) -> String {
     format!(
         "<REQUEST><LOGIN authenticationkey=\"{key}\"/>\
 <QUERY objecttype=\"TrainAnnouncement\" namespace=\"rail.trafficinfo\" schemaversion=\"1.9\" orderby=\"AdvertisedTimeAtLocation\">\
-<FILTER><AND>\
+<FILTER><AND><EQ name=\"Deleted\" value=\"false\"/>\
 <IN name=\"LocationSignature\" value=\"{NK},{NR}\"/>\
 <IN name=\"ActivityType\" value=\"Avgang,Ankomst\"/>\
 {op}\
@@ -75,6 +76,8 @@ mod tests {
     #[test]
     fn request_contains_blocks_and_escapes_key() {
         let x = build_request("a\"b<c&d", "Mälartåg", false);
+        assert!(x.contains(r#"<EQ name="Deleted" value="false"/>"#));
+        assert_eq!(x.matches("<INCLUDE>Deleted</INCLUDE>").count(), 2);
         assert!(x.contains("authenticationkey=\"a&quot;b&lt;c&amp;d\""));
         assert!(x.contains("objecttype=\"TrainAnnouncement\""));
         assert!(x.contains("schemaversion=\"1.9\""));

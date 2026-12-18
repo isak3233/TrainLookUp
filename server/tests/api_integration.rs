@@ -9,8 +9,19 @@ use trainlookup_server::{api, collector, config::Config, db, state::AppState};
 const SAMPLE_1: &str = include_str!("fixtures/trafikverket_sample_1.json");
 const SAMPLE_2: &str = include_str!("fixtures/trafikverket_sample_2_writeup.json");
 
+fn today() -> chrono::NaiveDate {
+    trainlookup_server::timeutil::local_date(&Utc::now())
+}
+
+fn fixture_dates(s: &str) -> String {
+    let date = today();
+    s.replace("2027-01-10", "{yesterday}")
+        .replace("2027-01-11", &date.to_string())
+        .replace("{yesterday}", &(date - chrono::Duration::days(1)).to_string())
+}
+
 fn now() -> DateTime<Utc> {
-    "2027-01-11T05:00:00Z".parse().unwrap()
+    fixture_dates("2027-01-11T05:00:00Z").parse().unwrap()
 }
 
 async fn new_state(config: Config) -> AppState {
@@ -21,17 +32,26 @@ async fn new_state(config: Config) -> AppState {
 async fn get(state: &AppState, uri: &str) -> (StatusCode, Value) {
     let app = api::router(state.clone());
     let resp = app
-        .oneshot(Request::builder().uri(uri).body(Body::empty()).unwrap())
+        .oneshot(
+            Request::builder()
+                .uri(fixture_dates(uri))
+                .body(Body::empty())
+                .unwrap(),
+        )
         .await
         .unwrap();
     let status = resp.status();
     let bytes = resp.into_body().collect().await.unwrap().to_bytes();
-    (status, serde_json::from_slice(&bytes).unwrap_or(Value::Null))
+    (
+        status,
+        serde_json::from_slice(&bytes).unwrap_or(Value::Null),
+    )
 }
 
 async fn ingest(state: &AppState, body: &str) {
-    collector::process_body(state, body, now()).await.unwrap();
-    state.record_attempt(now(), Ok(())).await;
+    collector::process_body(state, &fixture_dates(body), now())
+        .await
+        .unwrap();
 }
 
 fn find<'a>(deps: &'a Value, nr: &str) -> &'a Value {
@@ -67,10 +87,10 @@ async fn ingest_fixture_and_serve_all_endpoints() {
 
     let (st, l) = get(&state, "/api/departures?from=Nkc&to=Nr&date=2027-01-11").await;
     assert_eq!(st, StatusCode::OK);
-    assert_eq!(l["date"], "2027-01-11");
+    assert_eq!(l["date"], fixture_dates("2027-01-11"));
     assert_eq!(l["from"], "Nkc");
     assert_eq!(l["to"], "Nr");
-    assert_eq!(l["updatedAt"], "2027-01-11T05:00:00Z");
+    assert_eq!(l["updatedAt"], fixture_dates("2027-01-11T05:00:00Z"));
     let deps = &l["departures"];
     let nrs: Vec<_> = deps
         .as_array()
@@ -86,10 +106,16 @@ async fn ingest_fixture_and_serve_all_endpoints() {
     assert!(d1232["score"].is_null());
 
     let d1234 = find(deps, "1234");
-    assert_eq!(d1234["scheduled"], "2027-01-11T05:30:00Z");
-    assert_eq!(d1234["estimated"], "2027-01-11T06:00:00Z");
-    assert_eq!(d1234["scheduledArrival"], "2027-01-11T06:05:00Z");
-    assert_eq!(d1234["estimatedArrival"], "2027-01-11T06:35:00Z");
+    assert_eq!(d1234["scheduled"], fixture_dates("2027-01-11T05:30:00Z"));
+    assert_eq!(d1234["estimated"], fixture_dates("2027-01-11T06:00:00Z"));
+    assert_eq!(
+        d1234["scheduledArrival"],
+        fixture_dates("2027-01-11T06:05:00Z")
+    );
+    assert_eq!(
+        d1234["estimatedArrival"],
+        fixture_dates("2027-01-11T06:35:00Z")
+    );
     assert_eq!(d1234["delayMinutes"], 30);
     assert_eq!(d1234["departed"], false);
     assert_eq!(d1234["score"], 90); // 30 delay + 20 previous + 30 turning + 10 message
@@ -109,7 +135,7 @@ async fn ingest_fixture_and_serve_all_endpoints() {
     let d1236 = find(deps, "1236");
     assert_eq!(d1236["level"], "departed");
     assert_eq!(d1236["departed"], true);
-    assert_eq!(d1236["actual"], "2027-01-11T06:31:00Z");
+    assert_eq!(d1236["actual"], fixture_dates("2027-01-11T06:31:00Z"));
     assert!(d1236["score"].is_null());
 
     let d1238 = find(deps, "1238");
@@ -147,11 +173,14 @@ async fn ingest_fixture_and_serve_all_endpoints() {
     assert!(d["messages"][0]["startTime"].is_string());
     assert!(d["messages"][0]["endTime"].is_null());
     assert_eq!(d["reasons"], d["departure"]["reasons"]);
-    assert_eq!(d["updatedAt"], "2027-01-11T05:00:00Z");
+    assert_eq!(d["updatedAt"], fixture_dates("2027-01-11T05:00:00Z"));
 
     // health
     let (_, h) = get(&state, "/api/health").await;
-    assert_eq!(h["lastSuccessfulFetch"], "2027-01-11T05:00:00Z");
+    assert_eq!(
+        h["lastSuccessfulFetch"],
+        fixture_dates("2027-01-11T05:00:00Z")
+    );
 }
 
 #[tokio::test]
@@ -225,7 +254,7 @@ async fn failed_attempt_is_degraded_and_scrubbed() {
     assert_eq!(h["status"], "degraded");
     assert_eq!(h["apiKeyConfigured"], true);
     let e = h["lastError"].as_str().unwrap();
-    assert!(!e.contains("topsecretkey"));
+    assert_eq!(e, "api_error");
 }
 
 #[tokio::test]
@@ -252,4 +281,64 @@ async fn backfilled_outcomes_and_unrelated_station_message() {
     let (_, detail) = get(&state, "/api/departures/2027-01-11/1234").await;
     assert_eq!(detail["messages"][0]["relevant"], false);
     assert_eq!(detail["departure"]["score"], 80);
+}
+
+#[tokio::test]
+async fn recompute_failure_preserves_success() {
+    let state = new_state(Config::for_test()).await;
+    sqlx::query("DROP TABLE assessments")
+        .execute(&state.pool)
+        .await
+        .unwrap();
+    ingest(&state, SAMPLE_1).await;
+    assert_eq!(state.status().last_success, Some(now()));
+}
+
+#[tokio::test]
+async fn yesterday_late_estimate_is_visible_and_recomputed() {
+    let state = new_state(Config::for_test()).await;
+    let yesterday = (today() - chrono::Duration::days(1)).to_string();
+    let body = fixture_dates(&SAMPLE_1.replace("2027-01-11", "2027-01-10"));
+    let body = body.replace(
+        &format!("{yesterday}T07:00:00.000+01:00"),
+        &Utc::now().to_rfc3339(),
+    );
+    collector::process_body(&state, &body, Utc::now())
+        .await
+        .unwrap();
+    let (_, list) = get(&state, "/api/departures?from=Nkc&to=Nr").await;
+    assert_eq!(list["departures"].as_array().unwrap().len(), 1);
+    assert_eq!(find(&list["departures"], "1234")["trafficDate"], yesterday);
+    let n: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM assessments")
+        .fetch_one(&state.pool)
+        .await
+        .unwrap();
+    assert!(n > 0);
+}
+
+#[tokio::test]
+async fn turnaround_excludes_through_trains_and_short_connections() {
+    let state = new_state(Config::for_test()).await;
+    ingest(&state, SAMPLE_1).await;
+    let dep = db::queries::get_departure(&state.pool, &today().to_string(), "1234")
+        .await
+        .unwrap()
+        .unwrap();
+    for (minutes, continues, expected) in [(5, false, true), (4, false, false), (5, true, false)] {
+        sqlx::query(
+            "UPDATE departures SET scheduled_arrival=?, continues=? WHERE train_number='1233'",
+        )
+        .bind(trainlookup_server::timeutil::ts(
+            &(dep.sched() - chrono::Duration::minutes(minutes)),
+        ))
+        .bind(continues)
+        .execute(&state.pool)
+        .await
+        .unwrap();
+        let turn =
+            db::queries::turning_train(&state.pool, &dep, &fixture_dates("2027-01-11T04:00:00Z"))
+                .await
+                .unwrap();
+        assert_eq!(turn.is_some(), expected);
+    }
 }

@@ -18,6 +18,7 @@ pub struct PairedDeparture {
     pub scheduled_arrival: DateTime<Utc>,
     pub estimated_arrival: Option<DateTime<Utc>>,
     pub actual_arrival: Option<DateTime<Utc>>,
+    pub continues: bool,
     pub canceled: bool,
     pub deviations: Vec<String>,
 }
@@ -61,6 +62,9 @@ pub fn pair(anns: &[Announcement]) -> Vec<PairedDeparture> {
                         scheduled_arrival: arr.advertised,
                         estimated_arrival: arr.estimated,
                         actual_arrival: arr.actual,
+                        continues: group
+                            .iter()
+                            .any(|a| a.activity == Activity::Departure && a.location == dest),
                         canceled: dep.canceled || arr.canceled,
                         deviations,
                     });
@@ -100,6 +104,7 @@ mod tests {
             ann("1", "Nr", Activity::Arrival, "2027-01-11T06:40:00Z"),
             ann("2", "Nr", Activity::Departure, "2027-01-11T07:00:00Z"),
             ann("2", "Nkc", Activity::Arrival, "2027-01-11T07:40:00Z"),
+            ann("2", "Nkc", Activity::Departure, "2027-01-11T07:42:00Z"),
             // only departs Nk, never reaches Nr in data
             ann("3", "Nkc", Activity::Departure, "2027-01-11T08:00:00Z"),
             // arrives Nr before it departs Nk: not Nk->Nr
@@ -111,9 +116,13 @@ mod tests {
         let p = pair(&anns);
         assert_eq!(p.len(), 2);
         assert_eq!((p[0].from.as_str(), p[0].to.as_str()), ("Nkc", "Nr"));
+        assert!(!p[0].continues && p[1].continues);
         assert_eq!(p[0].train_number, "1");
         assert_eq!((p[1].from.as_str(), p[1].to.as_str()), ("Nr", "Nkc"));
-        assert_eq!(p[1].scheduled_arrival, parse_ts("2027-01-11T07:40:00Z").unwrap());
+        assert_eq!(
+            p[1].scheduled_arrival,
+            parse_ts("2027-01-11T07:40:00Z").unwrap()
+        );
     }
 
     #[test]

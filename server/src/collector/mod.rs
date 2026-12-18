@@ -19,7 +19,14 @@ pub async fn process_body(state: &AppState, body: &str, now: DateTime<Utc>) -> R
     if let Some(msgs) = &parsed.messages {
         ingest::ingest_messages(&state.pool, msgs, now).await?;
     }
-    let changed = crate::assess::recompute(&state.pool, now).await?;
+    state.record_attempt(now, Ok(())).await;
+    let changed = match crate::assess::recompute(&state.pool, now).await {
+        Ok(n) => n,
+        Err(e) => {
+            tracing::warn!(error=%state.config.scrub(&format!("{e:#}")), "recompute failed");
+            return Ok(());
+        }
+    };
     tracing::info!(
         announcements = parsed.announcements.len(),
         departures = stats.departures,
@@ -52,13 +59,34 @@ async fn fetch_body(client: &reqwest::Client, state: &AppState, startup: bool) -
         .body(xml)
         .send()
         .await?;
+
     let status = resp.status();
-    let text = resp.text().await?;
+
     if !status.is_success() {
-        let snippet: String = text.chars().take(200).collect();
-        return Err(anyhow!("HTTP {status}: {snippet}"));
+        return Err(anyhow!("HTTP {status}").context(status));
     }
-    Ok(text)
+    Ok(resp.text().await?)
+}
+
+fn category(e: &anyhow::Error) -> String {
+    if let Some(status) = e.downcast_ref::<reqwest::StatusCode>() {
+        return format!("http_status_{}", status.as_u16());
+    }
+    if let Some(err) = e.downcast_ref::<reqwest::Error>() {
+        if err.is_timeout() {
+            return "timeout".into();
+        }
+        if let Some(status) = err.status() {
+            return format!("http_status_{}", status.as_u16());
+        }
+        return "network_error".into();
+    }
+    if e.is::<serde_json::Error>() {
+        "parse_error"
+    } else {
+        "api_error"
+    }
+    .into()
 }
 
 /// One fetch cycle. Errors are recorded in the status (scrubbed of the key), never propagated.
@@ -68,13 +96,12 @@ async fn fetch_once(client: &reqwest::Client, state: &AppState, startup: bool) -
         Ok(body) => process_body(state, &body, now).await,
         Err(e) => Err(e),
     };
-    let result = result.map_err(|e| state.config.scrub(&format!("{e:#}")));
-    if let Err(e) = &result {
-        tracing::warn!(error = %e, "fetch failed");
+    if let Err(e) = result {
+        tracing::warn!(error = %state.config.scrub(&format!("{e:#}")), "fetch failed");
+        state.record_attempt(now, Err(category(&e))).await;
+        return false;
     }
-    let success = result.is_ok();
-    state.record_attempt(now, result).await;
-    success
+    true
 }
 
 pub async fn run(state: AppState) {
@@ -102,4 +129,25 @@ pub async fn run(state: AppState) {
             startup = false;
         }
     }
+}
+
+#[test]
+fn public_error_categories() {
+    for (body, expected) in [
+        ("bad json", "parse_error"),
+        ("{}", "parse_error"),
+        (
+            r#"{"RESPONSE":{"RESULT":[{"ERROR":"internal"}]}}"#,
+            "api_error",
+        ),
+    ] {
+        assert_eq!(
+            category(&parse::parse_response(body).err().unwrap()),
+            expected
+        );
+    }
+    assert_eq!(
+        category(&anyhow!("private").context(reqwest::StatusCode::FORBIDDEN)),
+        "http_status_403"
+    );
 }

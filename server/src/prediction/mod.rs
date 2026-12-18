@@ -106,13 +106,12 @@ fn minutes(n: i64) -> String {
     }
 }
 
-/// Counts how many times the estimate moved later. A missing estimate counts as the scheduled time.
+/// Counts how many times the estimate moved later. Ignore missing estimates and moves under two minutes.
 pub fn count_writeups(scheduled: &DateTime<Utc>, estimates: &[Option<DateTime<Utc>>]) -> u32 {
     let mut prev = *scheduled;
     let mut n = 0;
-    for e in estimates {
-        let cur = e.unwrap_or(*scheduled);
-        if cur > prev {
+    for &cur in estimates.iter().flatten() {
+        if cur - prev >= chrono::Duration::minutes(2) {
             n += 1;
         }
         prev = cur;
@@ -366,7 +365,9 @@ mod tests {
         };
         let a = assess(&i);
         assert_eq!(a.score, Some(6));
-        assert!(a.reasons.contains(&"1 av 5 senaste dagarna inställt".to_string()));
+        assert!(a
+            .reasons
+            .contains(&"1 av 5 senaste dagarna inställt".to_string()));
 
         i.history = HistorySummary {
             days_with_data: 2,
@@ -374,7 +375,9 @@ mod tests {
         };
         let a = assess(&i);
         assert_eq!(a.score, Some(0));
-        assert!(a.reasons.contains(&"För lite historik (2 dagar)".to_string()));
+        assert!(a
+            .reasons
+            .contains(&"För lite historik (2 dagar)".to_string()));
 
         i.history = HistorySummary {
             days_with_data: 7,
@@ -389,7 +392,9 @@ mod tests {
         i.active_message = true;
         let a = assess(&i);
         assert_eq!(a.score, Some(10));
-        assert!(a.reasons.contains(&"Aktivt störningsmeddelande".to_string()));
+        assert!(a
+            .reasons
+            .contains(&"Aktivt störningsmeddelande".to_string()));
     }
 
     #[test]
@@ -426,6 +431,7 @@ mod tests {
     fn writeup_counting() {
         let s = t0();
         let m = |n: i64| Some(s + Duration::minutes(n));
+        assert_eq!(count_writeups(&s, &[m(10), None, m(10), m(11), m(13)]), 2);
         assert_eq!(count_writeups(&s, &[]), 0);
         assert_eq!(count_writeups(&s, &[m(10)]), 1);
         assert_eq!(count_writeups(&s, &[m(10), m(10), m(20), m(30)]), 3);

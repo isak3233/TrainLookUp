@@ -7,8 +7,8 @@ use crate::db::models::*;
 use crate::db::queries;
 use crate::prediction::history::{select_history, summarize, Candidate, HistorySummary, Outcome};
 use crate::prediction::{
-    assess, count_writeups, Assessment, PredictionInput, PrevTrain, TurningTrain,
-    HISTORY_DAYS, TURNING_WINDOW_MINUTES,
+    assess, count_writeups, Assessment, PredictionInput, PrevTrain, TurningTrain, HISTORY_DAYS,
+    TURNING_WINDOW_MINUTES,
 };
 use crate::timeutil::{local_date, local_minutes_of_day, parse_ts, ts};
 
@@ -126,11 +126,12 @@ pub fn finished_assessment(dep: &DepRow) -> Option<Assessment> {
     }))
 }
 
-/// Recomputes assessments for today's and tomorrow's departures; stores a new row only when
+/// Recomputes assessments for yesterday's, today's and tomorrow's departures; stores a new row only when
 /// score or level changed (if only the reasons changed, the latest row is updated in place).
 pub async fn recompute(pool: &SqlitePool, now: DateTime<Utc>) -> Result<usize> {
     let today = local_date(&now);
     let dates = vec![
+        (today - Duration::days(1)).to_string(),
         today.to_string(),
         (today + Duration::days(1)).to_string(),
     ];
@@ -143,9 +144,9 @@ pub async fn recompute(pool: &SqlitePool, now: DateTime<Utc>) -> Result<usize> {
         };
         let reasons = serde_json::to_string(&a.reasons)?;
         let latest = queries::latest_assessment(pool, dep.id).await?;
-        let same = latest.as_ref().is_some_and(|l| {
-            l.score == a.score.map(|s| s as i64) && l.level == a.level.as_str()
-        });
+        let same = latest
+            .as_ref()
+            .is_some_and(|l| l.score == a.score.map(|s| s as i64) && l.level == a.level.as_str());
         if same {
             let l = latest.unwrap();
             if l.reasons != reasons {
@@ -175,11 +176,26 @@ pub async fn recompute(pool: &SqlitePool, now: DateTime<Utc>) -> Result<usize> {
 
 pub(crate) fn message_relevant(text: &str, train: &str) -> bool {
     let text = text.to_lowercase();
-    text.contains("nyköping")
-        || (text.contains("norrköping") && text.contains("stockholm"))
-        || text
-            .split(|c: char| !c.is_alphanumeric() && c != '_')
-            .any(|word| word == train)
+    let disruption = [
+        "stopp",
+        "försen",
+        "inställ",
+        "ersätt",
+        "buss",
+        "fel",
+        "incident",
+        "olycka",
+        "begränsad",
+        "stört",
+    ]
+    .iter()
+    .any(|w| text.contains(w));
+    disruption
+        && (text.contains("nyköping")
+            || (text.contains("norrköping") && text.contains("stockholm"))
+            || text
+                .split(|c: char| !c.is_alphanumeric() && c != '_')
+                .any(|word| word == train))
 }
 
 #[test]
@@ -191,8 +207,9 @@ fn station_message_relevance() {
     assert!(relevant(
         "Stockholm-Norrköping via Nyköping: Stopp i tågtrafiken"
     ));
-    assert!(relevant("NYKÖPING"));
-    assert!(relevant("norrköping–STOCKHOLM"));
+    assert!(!relevant("NYKÖPING"));
+    assert!(relevant("NYKÖPING FÖRSENAT"));
+    assert!(relevant("norrköping–STOCKHOLM stopp"));
     assert!(relevant("Tåg 247: inställt"));
-    assert!(!relevant("Norrköping 1247 2470 A247 247_B"));
+    assert!(!relevant("Stopp Norrköping 1247 2470 A247 247_B"));
 }

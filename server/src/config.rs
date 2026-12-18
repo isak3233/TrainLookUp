@@ -33,7 +33,11 @@ impl Config {
     }
 
     pub fn from_lookup(get: impl Fn(&str) -> Option<String>) -> Self {
-        let nonempty = |k: &str| get(k).map(|v| v.trim().to_string()).filter(|v| !v.is_empty());
+        let nonempty = |k: &str| {
+            get(k)
+                .map(|v| v.trim().to_string())
+                .filter(|v| !v.is_empty())
+        };
         Config {
             api_key: nonempty("TRAFIKVERKET_API_KEY"),
             database_url: nonempty("DATABASE_URL")
@@ -63,7 +67,9 @@ impl Config {
     /// Removes the API key from a string (error messages etc).
     pub fn scrub(&self, s: &str) -> String {
         match &self.api_key {
-            Some(k) if !k.is_empty() => s.replace(k.as_str(), "***"),
+            Some(k) if !k.is_empty() => s
+                .replace(&crate::collector::query::xml_escape(k), "***")
+                .replace(k.as_str(), "***"),
             _ => s.to_string(),
         }
     }
@@ -88,7 +94,8 @@ mod tests {
     fn empty_key_is_none_and_scrub_works() {
         let c = Config::from_lookup(|k| (k == "TRAFIKVERKET_API_KEY").then(|| "  ".to_string()));
         assert!(c.api_key.is_none());
-        let c = Config::from_lookup(|k| (k == "TRAFIKVERKET_API_KEY").then(|| "sekret".to_string()));
+        let c =
+            Config::from_lookup(|k| (k == "TRAFIKVERKET_API_KEY").then(|| "sekret".to_string()));
         assert_eq!(c.scrub("fel sekret här"), "fel *** här");
         assert!(!format!("{c:?}").contains("sekret"));
     }

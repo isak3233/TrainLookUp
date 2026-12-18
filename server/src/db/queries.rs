@@ -75,7 +75,11 @@ pub async fn departures_for_dates(pool: &SqlitePool, dates: &[String]) -> Result
 }
 
 /// Up to `limit` earlier departures in the same direction on the same traffic date, nearest first.
-pub async fn previous_departures(pool: &SqlitePool, dep: &DepRow, limit: i64) -> Result<Vec<DepRow>> {
+pub async fn previous_departures(
+    pool: &SqlitePool,
+    dep: &DepRow,
+    limit: i64,
+) -> Result<Vec<DepRow>> {
     Ok(sqlx::query_as(&format!(
         "SELECT {DEP_COLS} FROM departures WHERE traffic_date = ? AND from_sig = ? AND to_sig = ? \
          AND scheduled < ? ORDER BY scheduled DESC LIMIT ?"
@@ -89,7 +93,7 @@ pub async fn previous_departures(pool: &SqlitePool, dep: &DepRow, limit: i64) ->
     .await?)
 }
 
-/// Opposite-direction train arriving at this departure's origin, scheduled in [window_start, scheduled].
+/// Opposite-direction train arriving at this departure's origin, terminating at least five minutes before departure.
 pub async fn turning_train(
     pool: &SqlitePool,
     dep: &DepRow,
@@ -97,13 +101,14 @@ pub async fn turning_train(
 ) -> Result<Option<DepRow>> {
     Ok(sqlx::query_as(&format!(
         "SELECT {DEP_COLS} FROM departures WHERE from_sig = ? AND to_sig = ? \
-         AND scheduled_arrival IS NOT NULL AND scheduled_arrival >= ? AND scheduled_arrival <= ? \
+         AND scheduled_arrival IS NOT NULL AND scheduled_arrival >= ? AND continues = 0 AND scheduled_arrival < ? AND scheduled_arrival <= ? \
          ORDER BY scheduled_arrival DESC LIMIT 1"
     ))
     .bind(&dep.to_sig)
     .bind(&dep.from_sig)
     .bind(window_start)
     .bind(&dep.scheduled)
+    .bind(crate::timeutil::ts(&(dep.sched() - chrono::Duration::minutes(5))))
     .fetch_optional(pool)
     .await?)
 }

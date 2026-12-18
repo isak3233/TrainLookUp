@@ -17,8 +17,15 @@ object TimeFormat {
     fun hhmm(iso: String?, zone: ZoneId = STOCKHOLM): String =
         parse(iso)?.let { HHMM.format(it.atZone(zone)) } ?: "–"
 
+    fun today() = java.time.LocalDate.now(STOCKHOLM).toString()
+
+    fun timestamp(iso: String?): String = parse(iso)?.let { hhmmMillis(it.toEpochMilli()) } ?: "–"
+
     fun hhmmMillis(millis: Long, zone: ZoneId = STOCKHOLM): String =
-        HHMM.format(Instant.ofEpochMilli(millis).atZone(zone))
+        Instant.ofEpochMilli(millis).atZone(zone).let {
+            val prefix = if (it.toLocalDate() == java.time.LocalDate.now(zone)) "" else "${it.toLocalDate()} "
+            prefix + HHMM.format(it)
+        }
 
     /** "+N min" bara när tåget är försenat, annars null. */
     fun delayLabel(minutes: Int?): String? =
@@ -44,22 +51,8 @@ object TimeFormat {
         return Duration.between(t, now) > Duration.ofMinutes(maxMinutes)
     }
 
-    /**
-     * Visas i listan: ej avgångna tåg, samt avgångna eller inställda tåg som
-     * är högst 10 minuter gamla.
-     */
     fun isUpcoming(dep: Departure, now: Instant): Boolean {
-        val limit = now.minus(Duration.ofMinutes(10))
-        return when {
-            dep.departed -> {
-                val t = parse(dep.actual) ?: parse(dep.estimated) ?: parse(dep.scheduled)
-                t == null || !t.isBefore(limit)
-            }
-            dep.canceled -> {
-                val t = parse(dep.scheduled)
-                t == null || !t.isBefore(limit)
-            }
-            else -> true
-        }
+        val time = parse(dep.estimated) ?: parse(dep.scheduled) ?: return false
+        return !time.isBefore(now.minus(Duration.ofMinutes(10)))
     }
 }

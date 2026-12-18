@@ -1,6 +1,8 @@
 package se.trainlookup.app.data
 
 import java.io.File
+import kotlinx.serialization.KSerializer
+import se.trainlookup.app.util.TimeFormat
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -20,38 +22,43 @@ class TrainRepository(
     private val json: Json,
     private val cacheDir: File,
 ) {
-    private fun cacheFile(dir: Direction) = File(cacheDir, "departures_${dir.from}_${dir.to}.json")
+    suspend fun departures(dir: Direction): Loaded<DeparturesResponse> =
+        load(
+            File(cacheDir, "departures_${dir.from}_${dir.to}.json"),
+            DeparturesResponse.serializer(),
+            { it.date == TimeFormat.today() },
+        ) { api.departures(dir.from, dir.to) }
 
-    suspend fun departures(dir: Direction): Loaded<DeparturesResponse> {
-        try {
-            val response = api.departures(dir.from, dir.to)
-            withContext(Dispatchers.IO) {
-                runCatching {
-                    cacheFile(dir).writeText(
-                        json.encodeToString(DeparturesResponse.serializer(), response),
-                    )
-                }
-            }
-            return Loaded(response, offline = false, cachedAtMillis = null)
+    suspend fun detail(trafficDate: String, trainNumber: String): Loaded<DetailResponse> =
+        load(
+            File(cacheDir, "detail_$trainNumber.json"),
+            DetailResponse.serializer(),
+            { it.departure.trafficDate == trafficDate && it.departure.trainNumber == trainNumber },
+        ) { api.detail(trafficDate, trainNumber) }
+
+    private suspend fun <T> load(
+        file: File,
+        serializer: KSerializer<T>,
+        valid: (T) -> Boolean,
+        fetch: suspend () -> T,
+    ): Loaded<T> {
+        val response = try {
+            fetch()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            val cached = withContext(Dispatchers.IO) {
-                val f = cacheFile(dir)
-                if (f.exists()) {
-                    runCatching {
-                        json.decodeFromString(DeparturesResponse.serializer(), f.readText()) to f.lastModified()
-                    }.getOrNull()
-                } else {
-                    null
-                }
-            } ?: throw e
-            return Loaded(cached.first, offline = true, cachedAtMillis = cached.second)
+            if (e is HttpException && e.code() == 404) throw e
+            return withContext(Dispatchers.IO) {
+                val cached = runCatching { json.decodeFromString(serializer, file.readText()) }
+                    .getOrNull()?.takeIf(valid) ?: throw e
+                Loaded(cached, offline = true, cachedAtMillis = file.lastModified())
+            }
         }
+        withContext(Dispatchers.IO) {
+            runCatching { file.writeText(json.encodeToString(serializer, response)) }
+        }
+        return Loaded(response, offline = false, cachedAtMillis = null)
     }
-
-    suspend fun detail(trafficDate: String, trainNumber: String): DetailResponse =
-        api.detail(trafficDate, trainNumber)
 }
 
 fun errorMessage(e: Throwable): String =

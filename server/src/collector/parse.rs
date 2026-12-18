@@ -9,12 +9,12 @@ use crate::timeutil::{local_date, parse_api_time};
 #[derive(Deserialize, Default)]
 struct ApiResponse {
     #[serde(rename = "RESPONSE")]
-    response: Option<ResponseBody>,
+    response: ResponseBody,
 }
 #[derive(Deserialize, Default)]
 struct ResponseBody {
     #[serde(rename = "RESULT")]
-    result: Option<Vec<ResultItem>>,
+    result: Vec<ResultItem>,
 }
 #[derive(Deserialize, Default)]
 struct ResultItem {
@@ -32,6 +32,8 @@ struct RawDeviation {
 }
 #[derive(Deserialize, Default)]
 struct RawAnnouncement {
+    #[serde(rename = "Deleted")]
+    deleted: Option<bool>,
     #[serde(rename = "AdvertisedTrainIdent")]
     ident: Option<String>,
     #[serde(rename = "ActivityType")]
@@ -115,6 +117,9 @@ fn collect_strings(v: &Value, out: &mut Vec<String>) {
 }
 
 fn normalize(r: RawAnnouncement) -> Option<Announcement> {
+    if r.deleted == Some(true) {
+        return None;
+    }
     let activity = match r.activity.as_deref()? {
         "Avgang" => Activity::Departure,
         "Ankomst" => Activity::Arrival,
@@ -191,11 +196,8 @@ fn merge_duplicates(msgs: Vec<Message>) -> Vec<Message> {
 
 pub fn parse_response(body: &str) -> Result<Parsed> {
     let resp: ApiResponse =
-        serde_json::from_str(body).map_err(|e| anyhow!("Kunde inte tolka svaret: {e}"))?;
-    let items = resp
-        .response
-        .and_then(|r| r.result)
-        .ok_or_else(|| anyhow!("Svaret saknar RESPONSE.RESULT"))?;
+        serde_json::from_str(body).map_err(|e| anyhow!(e).context("Kunde inte tolka svaret"))?;
+    let items = resp.response.result;
     let mut parsed = Parsed::default();
     for item in items {
         if let Some(e) = item.error {
@@ -233,6 +235,7 @@ mod tests {
            "ScheduledDepartureDateTime":"2027-01-11T07:30:00.000+01:00",
            "Deviation":[{"Code":"X","Description":"Ersättningsbuss"}],"Unknown":{"a":1}},
           {"ActivityType":"Avgang"},
+          {"Deleted":true,"AdvertisedTrainIdent":"2","ActivityType":"Avgang","LocationSignature":"Nkc","AdvertisedTimeAtLocation":"2027-01-11T07:30:00Z"},
           {"AdvertisedTrainIdent":"1","ActivityType":"Genomfart","LocationSignature":"Nkc","AdvertisedTimeAtLocation":"2027-01-11T07:30:00.000+01:00"}
         ]},{"TrainStationMessage":[{"Id":"abc","FreeText":"H","LocationCode":"Nkc"},
             {"Id":"abd","FreeText":"H","LocationCode":"Nr"},
@@ -257,7 +260,9 @@ mod tests {
     #[test]
     fn error_and_garbage() {
         assert!(parse_response("not json").is_err());
-        assert!(parse_response(r#"{"RESPONSE":{"RESULT":[{"ERROR":{"MESSAGE":"bad"}}]}}"#).is_err());
+        assert!(
+            parse_response(r#"{"RESPONSE":{"RESULT":[{"ERROR":{"MESSAGE":"bad"}}]}}"#).is_err()
+        );
         assert!(parse_response("{}").is_err());
         let p = parse_response(r#"{"RESPONSE":{"RESULT":[{"TrainAnnouncement":[]}]}}"#).unwrap();
         assert!(p.messages.is_none());

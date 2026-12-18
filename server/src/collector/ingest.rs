@@ -37,9 +37,9 @@ pub async fn ingest_departures(
         let (id,): (i64,) = sqlx::query_as(
             "INSERT INTO departures (traffic_date, train_number, from_sig, to_sig, scheduled, \
                scheduled_arrival, estimated, actual, estimated_arrival, actual_arrival, canceled, \
-               deviations, outcome, outcome_delay_minutes, created_at, updated_at) \
-             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) \
-             ON CONFLICT(traffic_date, train_number) DO UPDATE SET \
+               deviations, outcome, outcome_delay_minutes, created_at, updated_at, continues) \
+             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) \
+             ON CONFLICT(traffic_date, train_number) DO UPDATE SET continues = excluded.continues, \
                from_sig = excluded.from_sig, to_sig = excluded.to_sig, scheduled = excluded.scheduled, \
                scheduled_arrival = excluded.scheduled_arrival, estimated = excluded.estimated, \
                actual = excluded.actual, estimated_arrival = excluded.estimated_arrival, \
@@ -64,6 +64,7 @@ pub async fn ingest_departures(
         .bind(outcome_delay)
         .bind(&now_s)
         .bind(&now_s)
+        .bind(d.continues)
         .fetch_one(&mut *tx)
         .await?;
         stats.departures += 1;
@@ -75,7 +76,12 @@ pub async fn ingest_departures(
         .bind(id)
         .fetch_optional(&mut *tx)
         .await?;
-        let current: LatestObs = (estimated.clone(), actual.clone(), d.canceled as i64, deviations.clone());
+        let current: LatestObs = (
+            estimated.clone(),
+            actual.clone(),
+            d.canceled as i64,
+            deviations.clone(),
+        );
         if latest.as_ref() != Some(&current) {
             sqlx::query(
                 "INSERT INTO observations (departure_id, observed_at, estimated, actual, canceled, deviation) \
