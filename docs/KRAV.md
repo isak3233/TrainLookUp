@@ -30,13 +30,19 @@
 
 ## Uppdatering
 
-- Manuell uppdatering genom att dra nedåt.
+- Servern samlar in data dygnet runt, oavsett om appen är öppen.
+- Appen hämtar från servern. Manuell uppdatering genom att dra nedåt.
 - Automatisk uppdatering ungefär en gång i minuten när appen är öppen.
-- Insamling i bakgrunden så att historik byggs upp även när appen är stängd.
-- Tidpunkten för senaste lyckade hämtning visas alltid. Utan nät visas sparad data, tydligt markerad som gammal.
+- Tidpunkten för serverns senaste lyckade insamling visas alltid, så att gammal data inte tas för aktuell.
+- Utan nät visas senast sparade svar, tydligt markerat som gammalt.
+
+## API
+
+- Publikt och utan inloggning. Andra får använda det.
+- Endast läsning.
 
 ## Ej krav
 
-- Publicering, inloggning, konton eller egen server.
+- Publicering av appen, inloggning eller konton.
 - Andra sträckor eller operatörer.
 - Biljettköp och reseplanering.

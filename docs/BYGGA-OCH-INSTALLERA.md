@@ -1,12 +1,16 @@
 # Bygga och installera på Pixel 7 Pro
 
-Gäller när koden finns på plats.
+Gäller när koden finns på plats. Servern sätts upp enligt [DRIFT.md](DRIFT.md).
 
 ## Förberedelser på datorn
 
 1. Installera Android Studio.
-2. Klona repot och öppna det i Android Studio.
-3. Lägg API-nyckeln i `local.properties` (se [DATAKALLA.md](DATAKALLA.md)).
+2. Klona repot och öppna mappen `android/` i Android Studio.
+3. Lägg serverns adress i `android/local.properties`:
+
+```properties
+SERVER_URL=https://tag.example.se
+```
 
 ## Förberedelser på telefonen
 
@@ -19,14 +23,11 @@ Gäller när koden finns på plats.
 Kör direkt från Android Studio, eller bygg och installera från terminalen:
 
 ```bash
+cd android
 ./gradlew assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
 Installera via `adb`. Google inför krav på utvecklarverifiering för appar som installeras på certifierade Android-enheter, men installation via `adb` är undantagen.
 
-En debug-APK räcker för eget bruk. Ingen publicering eller release-signering behövs. Om appen byggs på en annan dator får den en annan debug-nyckel, och då måste den gamla avinstalleras först, vilket raderar historiken.
-
-## Efter installation
-
-Tillåt appen att köra i bakgrunden under **Inställningar → Appar → TrainLookUp → Batteri**, så att historiken samlas in mer regelbundet.
+En debug-APK räcker för eget bruk. Ingen publicering eller release-signering behövs. Om appen byggs på en annan dator får den en annan debug-nyckel, och då måste den gamla avinstalleras först. Historiken finns kvar på servern.

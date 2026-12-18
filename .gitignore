@@ -3,6 +3,14 @@ local.properties
 *.jks
 *.keystore
 
+.env
+*.db
+*.db-*
+*.sqlite
+
+# Rust
+target/
+
 # Android / Gradle
 .gradle/
 build/

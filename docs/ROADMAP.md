@@ -4,27 +4,27 @@
 
 Krav, datakälla, prognosmodell och arkitektur.
 
-## Fas 1: visa tåg
+## Fas 1: servern samlar data
 
 - Skaffa API-nyckel och verifiera exempelfrågan, stationssignaturerna och `InformationOwner`.
-- Skapa Android-projektet.
-- Lista avgångar i båda riktningarna med försening och inställd-status.
+- Rust-insamlare som sparar till SQLite.
+- Kör den på servern med Docker Compose.
 
-## Fas 2: historik
+Gör den här fasen först. Prognosen blir bättre ju längre insamlingen har pågått.
 
-- Spara observationer i Room.
-- Bakgrundsinsamling med WorkManager.
+## Fas 2: API och prognos
 
-Bygg fasen tidigt. Prognosen blir bättre ju längre insamlingen har pågått.
-
-## Fas 3: prognos
-
+- Publikt API med HTTPS och rate limit.
 - Poängmodellen i [PREDIKTION.md](PREDIKTION.md) med enhetstester.
-- Färgkoder och detaljvy med förklaring.
+
+## Fas 3: Android-app
+
+- Lista avgångar i båda riktningarna med färgkoder.
+- Detaljvy med förklaring.
 
 ## Fas 4: bekvämlighet
 
-- Notis när ett bevakat tåg byter risknivå eller ställs in.
+- Notis när ett bevakat tåg byter risknivå eller ställs in. Hur notiserna ska skickas avgörs då.
 - Eventuellt en widget på hemskärmen.
 
 ## Fas 5: förbättring

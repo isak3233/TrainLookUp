@@ -1,6 +1,6 @@
 # Prognos: går tåget?
 
-Målet är en enkel och begriplig bedömning, inte en exakt sannolikhet. Alla vikter och gränser nedan är **startgissningar** som ska justeras när appen har samlat in riktig data.
+Prognosen räknas ut på servern. Målet är en enkel och begriplig bedömning, inte en exakt sannolikhet. Alla vikter och gränser nedan är **startgissningar** som ska justeras när servern har samlat in riktig data.
 
 ## Säkra fall
 
@@ -20,7 +20,7 @@ Dessa avgörs direkt av Trafikverkets data, utan poängräkning:
 | Historik | Andel inställda för samma avgång de senaste 7 dagarna |
 | Störningsmeddelande | Finns ett aktivt `TrainMessage` som rör sträckan? |
 
-Uppskrivningarna syns bara om appen sparar varje ändring av den beräknade tiden, inte bara det senaste värdet.
+Uppskrivningarna syns bara om servern sparar varje ändring av den beräknade tiden, inte bara det senaste värdet.
 
 Vilket tåg som vänder framgår inte säkert av datan. Börja med en tumregel (närmast föregående ankomst från motsatt håll) och kontrollera den mot verkligheten.
 
@@ -54,7 +54,7 @@ Tåget är 30 minuter försenat (+30), tiden har skrivits upp tre gånger (+20) 
 
 ## Historik att spara
 
-Per tåg och trafikdygn:
+Servern sparar i SQLite (se [SERVER.md](SERVER.md)), följande per tåg och trafikdygn:
 
 - tågnummer, riktning och ordinarie tid
 - varje observerad ändring av beräknad tid, med tidpunkt

@@ -1,59 +1,60 @@
 # Arkitektur
 
-Appen är fristående: telefonen pratar direkt med Trafikverket. Ingen egen server.
+En Rust-server samlar in och lagrar all data. Android-appen är en tunn klient som bara visar det servern har räknat ut.
 
 ```
-Trafikverket API ──► Repository ──► Room (historik)
-                         ▲               │
-                   WorkManager           ▼
-                                    Prognosmotor ──► ViewModel ──► Compose UI
+Trafikverket ◄──(var 60 s)── Rust-insamlare ──► SQLite
+                                   │              │
+                              Prognosmotor ◄──────┘
+                                   │
+                        Publikt HTTPS JSON-API
+                                   │
+                          Android-app (Compose)
 ```
 
-## Teknikval
+## Ansvarsfördelning
+
+| Server | App |
+|---|---|
+| API-nyckeln till Trafikverket | Vet bara serverns adress |
+| Insamling dygnet runt | Hämtar när den är öppen |
+| Historik | Ingen egen historik |
+| Prognos och förklaring | Visar färg, text och detaljer |
+
+Servern samlar in även när telefonen är avstängd, så uppskrivningar missas inte på grund av Androids batterisparande.
+
+## Repostruktur
+
+```
+TrainLookUp/
+├── server/     # Rust, se SERVER.md
+├── android/    # Kotlin-appen
+├── docs/
+└── docker-compose.yml
+```
+
+## Android-appen
 
 | Område | Val |
 |---|---|
 | Språk | Kotlin |
 | UI | Jetpack Compose, Material 3 |
 | Mönster | MVVM |
-| Nätverk | OkHttp eller Retrofit: XML-fråga, JSON-svar |
+| Nätverk | Retrofit och OkHttp |
 | JSON | kotlinx.serialization |
-| Lagring | Room |
-| Bakgrundsjobb | WorkManager |
 | SDK | `minSdk` 34, senaste stabila `targetSdk` |
 
-## Paketstruktur
-
 ```
-app/src/main/java/.../trainlookup/
-├── data/
-│   ├── api/         # Trafikverkets frågor och svar
-│   ├── db/          # Room-entiteter och DAO
-│   └── TrainRepository.kt
-├── domain/          # Prognosmotor, ren Kotlin utan Android-beroenden
-├── worker/          # Bakgrundsinsamling
-└── ui/              # Compose-skärmar och ViewModels
+android/app/src/main/java/.../trainlookup/
+├── data/    # API-klient, modeller och Repository
+└── ui/      # Compose-skärmar och ViewModels
 ```
 
-Prognosmotorn hålls fri från Android så att den kan enhetstestas med påhittade scenarier.
-
-## Datamodell
-
-- `Departure`: tågnummer, trafikdygn, riktning, ordinarie tid, senaste status.
-- `Observation`: koppling till `Departure`, observationstid, beräknad tid, inställd, avvikelsetext. En ny rad sparas när något har ändrats.
-- `Assessment`: poäng, nivå och tidpunkt, för utvärdering senare.
-
-## Bakgrundsinsamling
-
-WorkManager kör periodiska jobb som tätast var 15:e minut, och Android kan fördröja dem för att spara batteri. Det innebär att enstaka uppskrivningar kan missas när appen är stängd. Slututfallet fångas ändå normalt.
-
-Om det inte räcker kan man senare lägga till:
-
-- tätare hämtning under valda pendlingstider, med en förgrundstjänst, eller
-- en liten egen insamlare som körs dygnet runt på en dator eller server.
+Appen kan spara det senaste svaret för att ha något att visa utan nät.
 
 ## Testning
 
-- Enhetstester av prognosmotorn.
-- Tolkning av sparade exempelsvar från API:et.
+- Enhetstester av prognosmotorn i Rust med påhittade scenarier.
+- Tolkning av sparade exempelsvar från Trafikverket.
+- Test av API:ets endpoints mot en testdatabas.
 - Manuell test på telefonen mot Trafikverkets egen trafikinformation.

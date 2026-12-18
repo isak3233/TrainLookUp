@@ -12,13 +12,13 @@ Trafikverket har ett öppet API för trafikinformation. Datan är licensierad un
 
 1. Registrera ett konto på Trafikverkets portal för öppna data och godkänn licensvillkoren.
 2. Skapa en API-nyckel.
-3. Lägg den i `local.properties`, som inte versionshanteras:
+3. Lägg den i serverns `.env` (se [DRIFT.md](DRIFT.md)):
 
 ```properties
 TRAFIKVERKET_API_KEY=din_nyckel
 ```
 
-Nyckeln får aldrig committas. Den bakas in i APK-filen, så dela inte APK:n med andra.
+Nyckeln finns bara på servern. Den får aldrig committas och skickas aldrig till appen.
 
 ## Stationer
 
@@ -77,10 +77,10 @@ Störningsmeddelanden finns i objekttypen `TrainMessage`.
 
 ## Historik
 
-API:et är gjort för aktuell trafik och går bara en begränsad tid bakåt. Appen måste därför spara utfallen själv. Undersök hur långt bakåt det går att hämta, så kan historiken fyllas på vid första start.
+API:et är gjort för aktuell trafik och går bara en begränsad tid bakåt. Servern måste därför spara utfallen själv. Undersök hur långt bakåt det går att hämta, så kan historiken fyllas på när servern startas första gången.
 
 ## Att tänka på
 
-- Fråga inte oftare än nödvändigt. En gång i minuten i förgrunden räcker.
+- Fråga inte oftare än nödvändigt. Servern hämtar en gång i minuten, oavsett hur många som använder API:et.
 - Hämta bara de fält som behövs, med `<INCLUDE>`.
 - API:et har stöd för att bara hämta ändringar (`changeid`) och för streaming. Det kan införas senare.
