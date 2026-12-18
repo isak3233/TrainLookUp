@@ -10,11 +10,14 @@ Allt byggs och körs direkt på Oracle-servern (aarch64, Oracle Linux 9) i `~/pr
 | 2 | Rust-server i `server/`: insamling, SQLite, prognos, API, tester, exempelsvar | underagent `sonnet` | pågår |
 | 3 | Android-app i `android/` (Kotlin, Compose) | underagent `sonnet` | pågår |
 | 4 | Android-verktyg på aarch64: JDK, SDK, aapt2 för arm64, inom projektmappen | ledaren | klar: Temurin JDK 17, SDK platform 35 + build-tools 35.0.0, Gradle 8.11.1, aapt2 arm64 (statisk, från github.com/lzhiyong/android-sdk-tools 35.0.2) i `android/.toolchain/` |
-| 5 | Bygga APK, köra servern med `run.sh` på 127.0.0.1:8090 | ledaren | kvar |
-| 6 | Uppdatera docs så att de stämmer | underagent `haiku`/ledaren | kvar |
-| 7 | Slutgranskning (säkerhet, prognoslogik) | ledaren | kvar |
+| 5 | Bygga APK (byggfel rättas av Codex), köra servern med `run.sh` på 127.0.0.1:8090 | Codex / ledaren kör | pågår |
+| 6 | Uppdatera docs så att de stämmer | Antigravity (Codex reserv) | kvar |
+| 7 | Kodgranskning server + app | Antigravity (granskar), Codex rättar | kvar |
+| 8 | Slutkontroll | ledaren | kvar |
 
 ## Val
+
+0. Ny regel under passet: spara Claude-kvot, Codex och Antigravity skriver all kod. Server (2) och app (3) var redan startade som `sonnet`-underagenter innan regeln kom; servern får bli klar, men allt därefter (byggfel, rättningar, docs, granskning) går till Codex/Antigravity. Gemini-kvoten i Antigravity är slut, så agy körs med en Claude/GPT-modell.
 
 1. Ingen Docker: `opc` saknar behörighet till Docker. Servern körs som vanlig process via `run.sh` och överlever inte en omstart av maskinen.
 2. Servern lyssnar bara på `127.0.0.1:8090`. System-Caddy ändras inte; Caddy-block för ägaren finns nedan när servern är klar.
