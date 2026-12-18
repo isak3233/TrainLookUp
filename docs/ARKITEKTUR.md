@@ -7,7 +7,7 @@ Trafikverket ◄──(var 60 s)── Rust-insamlare ──► SQLite
                                    │              │
                               Prognosmotor ◄──────┘
                                    │
-                        Publikt HTTPS JSON-API
+                    JSON-API (HTTPS via Caddy)
                                    │
                           Android-app (Compose)
 ```
@@ -27,11 +27,16 @@ Servern samlar in även när telefonen är avstängd, så uppskrivningar missas 
 
 ```
 TrainLookUp/
-├── server/     # Rust, se SERVER.md
-├── android/    # Kotlin-appen
+├── server/       # Rust, se SERVER.md
+├── android/      # Kotlin-appen (build-apk.sh, env.sh, .toolchain/ för aarch64)
 ├── docs/
-└── docker-compose.yml
+├── data/         # databas, logg och pid-fil (gitignorerad)
+├── run.sh        # start|stop|restart|status
+├── .env.example  # mall för .env (gitignorerad)
+└── STATUS.md
 ```
+
+Servern körs som en vanlig process (ingen Docker, ingen docker-compose). Caddy på värden tar emot HTTPS och skickar vidare till `127.0.0.1:8090`, se [DRIFT.md](DRIFT.md).
 
 ## Android-appen
 
@@ -42,12 +47,15 @@ TrainLookUp/
 | Mönster | MVVM |
 | Nätverk | Retrofit och OkHttp |
 | JSON | kotlinx.serialization |
-| SDK | `minSdk` 34, senaste stabila `targetSdk` |
+| SDK | `minSdk` 34, `targetSdk` 35 |
 
 ```
-android/app/src/main/java/.../trainlookup/
-├── data/    # API-klient, modeller och Repository
-└── ui/      # Compose-skärmar och ViewModels
+android/app/src/main/java/se/trainlookup/app/
+├── data/    # TrainApi, Models, TrainRepository, Prefs
+├── ui/      # Compose-skärmar och ViewModels
+├── util/    # tidsformatering
+├── AppContainer.kt
+└── MainActivity.kt
 ```
 
 Appen kan spara det senaste svaret för att ha något att visa utan nät.
@@ -55,6 +63,7 @@ Appen kan spara det senaste svaret för att ha något att visa utan nät.
 ## Testning
 
 - Enhetstester av prognosmotorn i Rust med påhittade scenarier.
-- Tolkning av sparade exempelsvar från Trafikverket.
-- Test av API:ets endpoints mot en testdatabas.
+- Tolkning av sparade svar från Trafikverket: påhittade och riktiga (`server/tests/fixtures/`, se dess README).
+- Test av API:ets endpoints mot en testdatabas (`server/tests/`).
+- Enhetstester i appen (`./gradlew :app:testDebugUnitTest`).
 - Manuell test på telefonen mot Trafikverkets egen trafikinformation.

@@ -195,14 +195,12 @@ pub fn assess(i: &PredictionInput) -> Assessment {
 
     let h = &i.history;
     if h.used() {
-        if h.canceled_count > 0 {
-            let frac = h.canceled_count as f64 / h.days_with_data as f64;
-            score += (frac * HISTORY_MAX_POINTS).round() as i32;
-            reasons.push(format!(
-                "{} av {} senaste dagarna inställt",
-                h.canceled_count, h.days_with_data
-            ));
-        }
+        let frac = h.canceled_count as f64 / h.days_with_data as f64;
+        score += (frac * HISTORY_MAX_POINTS).round() as i32;
+        reasons.push(format!(
+            "{} av {} senaste dagarna inställt",
+            h.canceled_count, h.days_with_data
+        ));
     } else {
         let d = h.days_with_data;
         let unit = if d == 1 { "dag" } else { "dagar" };
@@ -215,9 +213,13 @@ pub fn assess(i: &PredictionInput) -> Assessment {
     }
 
     let score = score.min(MAX_SCORE);
+    let level = Level::from_score(score);
+    if score == 0 && level == Level::Likely {
+        reasons.insert(0, "Inga tecken på problem".into());
+    }
     Assessment {
         score: Some(score),
-        level: Level::from_score(score),
+        level,
         reasons,
     }
 }
@@ -357,6 +359,19 @@ mod tests {
     }
 
     #[test]
+    fn zero_score_prepends_reassurance_to_history() {
+        let mut i = base();
+        i.history.days_with_data = 3;
+        let a = assess(&i);
+        assert_eq!(a.score, Some(0));
+        assert_eq!(a.level, Level::Likely);
+        assert_eq!(
+            a.reasons,
+            ["Inga tecken på problem", "0 av 3 senaste dagarna inställt"]
+        );
+    }
+
+    #[test]
     fn history_signal() {
         let mut i = base();
         i.history = HistorySummary {
@@ -365,9 +380,7 @@ mod tests {
         };
         let a = assess(&i);
         assert_eq!(a.score, Some(6));
-        assert!(a
-            .reasons
-            .contains(&"1 av 5 senaste dagarna inställt".to_string()));
+        assert_eq!(a.reasons, ["1 av 5 senaste dagarna inställt"]);
 
         i.history = HistorySummary {
             days_with_data: 2,
